@@ -1,601 +1,401 @@
-<!DOCTYPE html>
-<?php 
-$con=mysqli_connect("localhost","root","","myhmsdb");
+<?php
+require_once __DIR__ . '/common.php';
 
-include('newfunc.php');
+require_admin_login();
+$con = db();
 
-if(isset($_POST['docsub']))
-{
-  $doctor=$_POST['doctor'];
-  $dpassword=$_POST['dpassword'];
-  $demail=$_POST['demail'];
-  $spec=$_POST['special'];
-  $docFees=$_POST['docFees'];
-  $query="insert into doctb(username,password,email,spec,docFees)values('$doctor','$dpassword','$demail','$spec','$docFees')";
-  $result=mysqli_query($con,$query);
-  if($result)
-    {
-      echo "<script>alert('Doctor added successfully!');</script>";
+if (isset($_POST['docsub'])) {
+  require_csrf();
+  $veterinarian = (string) post('veterinarian', '');
+  $dpassword = (string) post('dpassword', '');
+  $cdpassword = (string) post('cdpassword', '');
+  $demail = (string) post('demail', '');
+  $spec = (string) post('special', '');
+  $vetFees = (int) post('vet_fees', '0');
+
+  if ($veterinarian === '' || $dpassword === '' || $demail === '' || $spec === '' || $vetFees <= 0) {
+    echo "<script>alert('Please fill all veterinarian fields correctly.');</script>";
+  } elseif ($dpassword !== $cdpassword) {
+    echo "<script>alert('Password confirmation does not match.');</script>";
+  } else {
+    $dupStmt = mysqli_prepare($con, "SELECT username FROM doctb WHERE email = ? OR username = ? LIMIT 1");
+    mysqli_stmt_bind_param($dupStmt, "ss", $demail, $veterinarian);
+    mysqli_stmt_execute($dupStmt);
+    $dupResult = mysqli_stmt_get_result($dupStmt);
+
+    if (mysqli_fetch_assoc($dupResult)) {
+      echo "<script>alert('A veterinarian with this email/username already exists.');</script>";
+    } else {
+      $hash = password_hash($dpassword, PASSWORD_DEFAULT);
+      $stmt = mysqli_prepare($con, "INSERT INTO doctb (username, password, email, spec, vet_fees) VALUES (?, ?, ?, ?, ?)");
+      mysqli_stmt_bind_param($stmt, "ssssi", $veterinarian, $hash, $demail, $spec, $vetFees);
+      if (mysqli_stmt_execute($stmt)) {
+        echo "<script>alert('Veterinarian added successfully.');</script>";
+      } else {
+        echo "<script>alert('Unable to add veterinarian.');</script>";
+      }
+    }
   }
 }
 
-
-if(isset($_POST['docsub1']))
-{
-  $demail=$_POST['demail'];
-  $query="delete from doctb where email='$demail';";
-  $result=mysqli_query($con,$query);
-  if($result)
-    {
-      echo "<script>alert('Doctor removed successfully!');</script>";
-  }
-  else{
-    echo "<script>alert('Unable to delete!');</script>";
+if (isset($_POST['docsub1'])) {
+  require_csrf();
+  $demail = (string) post('demail', '');
+  if ($demail !== '') {
+    $stmt = mysqli_prepare($con, "DELETE FROM doctb WHERE email = ?");
+    mysqli_stmt_bind_param($stmt, "s", $demail);
+    mysqli_stmt_execute($stmt);
+    if (mysqli_stmt_affected_rows($stmt) > 0) {
+      echo "<script>alert('Veterinarian removed successfully.');</script>";
+    } else {
+      echo "<script>alert('No veterinarian found with that email.');</script>";
+    }
   }
 }
-
-
 ?>
 <html lang="en">
-  <head>
-
-
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <link rel="stylesheet" type="text/css" href="font-awesome-4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css">
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
-    <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/css/bootstrap.min.css" integrity="sha384-/Y6pD6FV/Vv2HJnA6t+vslU6fwYXjCFtcEpHbNJ0lyAFsXTsjBbfaDjzALeQsN6M" crossorigin="anonymous">
-      <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-
-        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-  <a class="navbar-brand" href="#"><i class="fa fa-user-plus" aria-hidden="true"></i> Global Hospital </a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-
-  <script >
-    var check = function() {
-  if (document.getElementById('dpassword').value ==
-    document.getElementById('cdpassword').value) {
-    document.getElementById('message').style.color = '#5dd05d';
-    document.getElementById('message').innerHTML = 'Matched';
-  } else {
-    document.getElementById('message').style.color = '#f55252';
-    document.getElementById('message').innerHTML = 'Not Matching';
-  }
-}
-
-    function alphaOnly(event) {
-  var key = event.keyCode;
-  return ((key >= 65 && key <= 90) || key == 8 || key == 32);
-};
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              500: '#0f766e',
+              600: '#0d5f59'
+            },
+            accent: {
+              500: '#ea580c'
+            }
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Outfit"', 'sans-serif']
+          }
+        }
+      }
+    };
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-cyan-100 via-white to-orange-100 font-body text-slate-800">
+  <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8">
+      <a href="#" class="font-display text-lg font-semibold text-brand-600">
+        <i class="fa fa-shield mr-2"></i>Admin Dashboard
+      </a>
+      <div class="flex items-center gap-3">
+        <span class="hidden rounded-xl bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 md:inline-block"><?php echo e((string) $_SESSION['admin_username']); ?></span>
+        <a href="logout1.php" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+          <i class="fa fa-sign-out mr-1"></i>Logout
+        </a>
+      </div>
+    </div>
+  </header>
 
-  <style >
-    .bg-primary {
-    background: -webkit-linear-gradient(left, #3931af, #00c6ff);
-}
+  <main class="mx-auto max-w-7xl px-4 py-8 md:px-8">
+    <div class="grid gap-6 md:grid-cols-12">
+      <aside class="md:col-span-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg">
+          <button class="tab-btn w-full rounded-xl bg-brand-50 px-4 py-2.5 text-left text-sm font-semibold text-brand-700" data-tab="tab-vets">Veterinarians</button>
+          <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-pets">Pets</button>
+          <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-apps">Appointments</button>
+          <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-prescriptions">Prescriptions</button>
+          <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-queries">Queries</button>
+          <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-add-vet">Add Veterinarian</button>
+          <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-delete-vet">Delete Veterinarian</button>
+        </div>
+      </aside>
 
-.col-md-4{
-  max-width:20% !important;
-}
+      <section class="md:col-span-9 space-y-6">
+        <div id="tab-vets" class="tab-panel rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display text-2xl font-semibold text-slate-900">Veterinarians</h2>
+            <form action="doctorsearch.php" method="post" class="flex w-full gap-2 md:w-auto">
+              <input type="email" name="veterinarian_contact" placeholder="Search by email" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100 md:w-64">
+              <button type="submit" name="veterinarian_search_submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Search</button>
+            </form>
+          </div>
+          <div class="mt-5 overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Name</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Specialization</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Email</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Fees</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <?php
+                $result = mysqli_query($con, "SELECT username, spec, email, vet_fees FROM doctb ORDER BY username");
+                while ($row = mysqli_fetch_assoc($result)) {
+                  ?>
+                  <tr>
+                    <td class="px-3 py-2"><?php echo e($row['username']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['spec']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
+                    <td class="px-3 py-2"><?php echo e((string) $row['vet_fees']); ?></td>
+                  </tr>
+                <?php } ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-.list-group-item.active {
-    z-index: 2;
-    color: #fff;
-    background-color: #342ac1;
-    border-color: #007bff;
-}
-.text-primary {
-    color: #342ac1!important;
-}
+        <div id="tab-pets" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display text-2xl font-semibold text-slate-900">Pets</h2>
+            <form action="petsearch.php" method="post" class="flex w-full gap-2 md:w-auto">
+              <input type="text" name="pet_contact" placeholder="Search by owner contact" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100 md:w-64">
+              <button type="submit" name="pet_search_submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Search</button>
+            </form>
+          </div>
+          <div class="mt-5 overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Pet ID</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Pet Name</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Species</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Breed</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Owner Email</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Owner Contact</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <?php
+                $result = mysqli_query($con, "SELECT pet_id, pet_name, species, breed, owner_email, owner_contact FROM petreg ORDER BY pet_id DESC");
+                while ($row = mysqli_fetch_assoc($result)) {
+                  ?>
+                  <tr>
+                    <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['breed']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['owner_email']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['owner_contact']); ?></td>
+                  </tr>
+                <?php } ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-#cpass {
-  display: -webkit-box;
-}
+        <div id="tab-apps" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display text-2xl font-semibold text-slate-900">Appointments</h2>
+            <form action="appsearch.php" method="post" class="flex w-full gap-2 md:w-auto">
+              <input type="text" name="app_contact" placeholder="Search by owner contact" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100 md:w-64">
+              <button type="submit" name="app_search_submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Search</button>
+            </form>
+          </div>
+          <div class="mt-5 overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Appointment ID</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Pet ID</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Pet Name</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Species</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Breed</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Owner Email</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Contact</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Veterinarian</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Fees</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Date</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Time</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <?php
+                $result = mysqli_query($con, "SELECT * FROM appointmenttb ORDER BY appointment_date DESC, appointment_time DESC");
+                while ($row = mysqli_fetch_assoc($result)) {
+                  $status = 'Active';
+                  if ((int) $row['owner_status'] === 0) {
+                    $status = 'Cancelled by Pet';
+                  } elseif ((int) $row['veterinarianStatus'] === 0) {
+                    $status = 'Cancelled by Veterinarian';
+                  }
+                  ?>
+                  <tr>
+                    <td class="px-3 py-2"><?php echo e((string) $row['appointment_id']); ?></td>
+                    <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['breed']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['owner_email']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['owner_contact']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['veterinarian']); ?></td>
+                    <td class="px-3 py-2"><?php echo e((string) $row['vet_fees']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['appointment_date']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['appointment_time']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($status); ?></td>
+                  </tr>
+                <?php } ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-#list-app{
-  font-size:15px;
-}
+        <div id="tab-prescriptions" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
+          <h2 class="font-display text-2xl font-semibold text-slate-900">Prescriptions</h2>
+          <div class="mt-5 overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Veterinarian</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Pet ID</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Appointment ID</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Pet Name</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Species</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Date</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Time</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Diagnosis</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Allergies</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Treatment</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <?php
+                $result = mysqli_query($con, "SELECT * FROM prescriptions ORDER BY appointment_date DESC, appointment_time DESC");
+                while ($row = mysqli_fetch_assoc($result)) {
+                  ?>
+                  <tr>
+                    <td class="px-3 py-2"><?php echo e($row['veterinarian']); ?></td>
+                    <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
+                    <td class="px-3 py-2"><?php echo e((string) $row['appointment_id']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['appointment_date']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['appointment_time']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['diagnosis']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['allergies']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['treatment_plan']); ?></td>
+                  </tr>
+                <?php } ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-.btn-primary{
-  background-color: #3c50c1;
-  border-color: #3c50c1;
-}
-  </style>
+        <div id="tab-queries" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display text-2xl font-semibold text-slate-900">User queries</h2>
+            <form action="messearch.php" method="post" class="flex w-full gap-2 md:w-auto">
+              <input type="text" name="mes_contact" placeholder="Search by contact" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100 md:w-64">
+              <button type="submit" name="mes_search_submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Search</button>
+            </form>
+          </div>
+          <div class="mt-5 overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Name</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Email</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Contact</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Message</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <?php
+                $result = mysqli_query($con, "SELECT name, email, contact, message FROM contact ORDER BY name");
+                while ($row = mysqli_fetch_assoc($result)) {
+                  ?>
+                  <tr>
+                    <td class="px-3 py-2"><?php echo e($row['name']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['contact']); ?></td>
+                    <td class="px-3 py-2"><?php echo e($row['message']); ?></td>
+                  </tr>
+                <?php } ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-  <div class="collapse navbar-collapse" id="navbarSupportedContent">
-     <ul class="navbar-nav mr-auto">
-       <li class="nav-item">
-        <a class="nav-link" href="logout1.php"><i class="fa fa-sign-out" aria-hidden="true"></i>Logout</a>
-      </li>
-       <li class="nav-item">
-        <a class="nav-link" href="#"></a>
-      </li>
-    </ul>
-  </div>
-</nav>
-  </head>
-  <style type="text/css">
-    button:hover{cursor:pointer;}
-    #inputbtn:hover{cursor:pointer;}
-  </style>
-  <body style="padding-top:50px;">
-   <div class="container-fluid" style="margin-top:50px;">
-    <h3 style = "margin-left: 40%; padding-bottom: 20px;font-family: 'IBM Plex Sans', sans-serif;"> WELCOME RECEPTIONIST </h3>
-    <div class="row">
-  <div class="col-md-4" style="max-width:25%;margin-top: 3%;">
-    <div class="list-group" id="list-tab" role="tablist">
-      <a class="list-group-item list-group-item-action active" id="list-dash-list" data-toggle="list" href="#list-dash" role="tab" aria-controls="home">Dashboard</a>
-      <a class="list-group-item list-group-item-action" href="#list-doc" id="list-doc-list"  role="tab"    aria-controls="home" data-toggle="list">Doctor List</a>
-      <a class="list-group-item list-group-item-action" href="#list-pat" id="list-pat-list"  role="tab" data-toggle="list" aria-controls="home">Patient List</a>
-      <a class="list-group-item list-group-item-action" href="#list-app" id="list-app-list"  role="tab" data-toggle="list" aria-controls="home">Appointment Details</a>
-      <a class="list-group-item list-group-item-action" href="#list-pres" id="list-pres-list"  role="tab" data-toggle="list" aria-controls="home">Prescription List</a>
-      <a class="list-group-item list-group-item-action" href="#list-settings" id="list-adoc-list"  role="tab" data-toggle="list" aria-controls="home">Add Doctor</a>
-      <a class="list-group-item list-group-item-action" href="#list-settings1" id="list-ddoc-list"  role="tab" data-toggle="list" aria-controls="home">Delete Doctor</a>
-      <a class="list-group-item list-group-item-action" href="#list-mes" id="list-mes-list"  role="tab" data-toggle="list" aria-controls="home">Queries</a>
-      
-    </div><br>
-  </div>
-  <div class="col-md-8" style="margin-top: 3%;">
-    <div class="tab-content" id="nav-tabContent" style="width: 950px;">
-
-
-
-      <div class="tab-pane fade show active" id="list-dash" role="tabpanel" aria-labelledby="list-dash-list">
-        <div class="container-fluid container-fullw bg-white" >
-              <div class="row">
-               <div class="col-sm-4">
-                  <div class="panel panel-white no-radius text-center">
-                    <div class="panel-body">
-                      <span class="fa-stack fa-2x"> <i class="fa fa-square fa-stack-2x text-primary"></i> <i class="fa fa-users fa-stack-1x fa-inverse"></i> </span>
-                      <h4 class="StepTitle" style="margin-top: 5%;">Doctor List</h4>
-                      <script>
-                        function clickDiv(id) {
-                          document.querySelector(id).click();
-                        }
-                      </script> 
-                      <p class="links cl-effect-1">
-                        <a href="#list-doc" onclick="clickDiv('#list-doc-list')">
-                          View Doctors
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-sm-4" style="left: -3%">
-                  <div class="panel panel-white no-radius text-center">
-                    <div class="panel-body" >
-                      <span class="fa-stack fa-2x"> <i class="fa fa-square fa-stack-2x text-primary"></i> <i class="fa fa-users fa-stack-1x fa-inverse"></i> </span>
-                      <h4 class="StepTitle" style="margin-top: 5%;">Patient List</h4>
-                      
-                      <p class="cl-effect-1">
-                        <a href="#app-hist" onclick="clickDiv('#list-pat-list')">
-                          View Patients
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              
-
-                <div class="col-sm-4">
-                  <div class="panel panel-white no-radius text-center">
-                    <div class="panel-body" >
-                      <span class="fa-stack fa-2x"> <i class="fa fa-square fa-stack-2x text-primary"></i> <i class="fa fa-paperclip fa-stack-1x fa-inverse"></i> </span>
-                      <h4 class="StepTitle" style="margin-top: 5%;">Appointment Details</h4>
-                    
-                      <p class="cl-effect-1">
-                        <a href="#app-hist" onclick="clickDiv('#list-app-list')">
-                          View Appointments
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                </div>
-
-                <div class="row">
-                <div class="col-sm-4" style="left: 13%;margin-top: 5%;">
-                  <div class="panel panel-white no-radius text-center">
-                    <div class="panel-body" >
-                      <span class="fa-stack fa-2x"> <i class="fa fa-square fa-stack-2x text-primary"></i> <i class="fa fa-list-ul fa-stack-1x fa-inverse"></i> </span>
-                      <h4 class="StepTitle" style="margin-top: 5%;">Prescription List</h4>
-                    
-                      <p class="cl-effect-1">
-                        <a href="#list-pres" onclick="clickDiv('#list-pres-list')">
-                          View Prescriptions
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-
-                <div class="col-sm-4" style="left: 18%;margin-top: 5%">
-                  <div class="panel panel-white no-radius text-center">
-                    <div class="panel-body" >
-                      <span class="fa-stack fa-2x"> <i class="fa fa-square fa-stack-2x text-primary"></i> <i class="fa fa-plus fa-stack-1x fa-inverse"></i> </span>
-                      <h4 class="StepTitle" style="margin-top: 5%;">Manage Doctors</h4>
-                    
-                      <p class="cl-effect-1">
-                        <a href="#app-hist" onclick="clickDiv('#list-adoc-list')">Add Doctors</a>
-                        &nbsp|
-                        <a href="#app-hist" onclick="clickDiv('#list-ddoc-list')">
-                          Delete Doctors
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                </div>
-                        
-
-      
-                
-              </div>
+        <div id="tab-add-vet" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
+          <h2 class="font-display text-2xl font-semibold text-slate-900">Add veterinarian</h2>
+          <form class="mt-5 grid gap-4 md:grid-cols-2" method="post" action="admin-panel1.php">
+            <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-700">Name</label>
+              <input type="text" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100" name="veterinarian" required>
             </div>
-      
-                
-      
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-700">Specialization</label>
+              <select name="special" required class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100">
+                <option value="" disabled selected>Select specialization</option>
+                <option value="General">General</option>
+                <option value="Surgery">Surgery</option>
+                <option value="Dentistry">Dentistry</option>
+                <option value="Dermatology">Dermatology</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-700">Email</label>
+              <input type="email" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100" name="demail" required>
+            </div>
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-700">Consultancy fee</label>
+              <input type="number" min="1" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100" name="vet_fees" required>
+            </div>
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-700">Password</label>
+              <input type="password" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100" name="dpassword" required>
+            </div>
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-700">Confirm password</label>
+              <input type="password" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100" name="cdpassword" required>
+            </div>
+            <div class="md:col-span-2 flex justify-end">
+              <button type="submit" name="docsub" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Add Veterinarian</button>
+            </div>
+          </form>
+        </div>
 
-
-
-
-
-
-      <div class="tab-pane fade" id="list-doc" role="tabpanel" aria-labelledby="list-home-list">
-              
-
-              <div class="col-md-8">
-      <form class="form-group" action="doctorsearch.php" method="post">
-        <div class="row">
-        <div class="col-md-10"><input type="text" name="doctor_contact" placeholder="Enter Email ID" class = "form-control"></div>
-        <div class="col-md-2"><input type="submit" name="doctor_search_submit" class="btn btn-primary" value="Search"></div></div>
-      </form>
+        <div id="tab-delete-vet" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
+          <h2 class="font-display text-2xl font-semibold text-slate-900">Delete veterinarian</h2>
+          <form class="mt-5 max-w-md space-y-4" method="post" action="admin-panel1.php" onsubmit="return confirm('Do you really want to delete this veterinarian?');">
+            <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-700">Veterinarian email</label>
+              <input type="email" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100" name="demail" required>
+            </div>
+            <button type="submit" name="docsub1" class="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500">Delete Veterinarian</button>
+          </form>
+        </div>
+      </section>
     </div>
-              <table class="table table-hover">
-                <thead>
-                  <tr>
-                    <th scope="col">Doctor Name</th>
-                    <th scope="col">Specialization</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Password</th>
-                    <th scope="col">Fees</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php 
-                    $con=mysqli_connect("localhost","root","","myhmsdb");
-                    global $con;
-                    $query = "select * from doctb";
-                    $result = mysqli_query($con,$query);
-                    while ($row = mysqli_fetch_array($result)){
-                      $username = $row['username'];
-                      $spec = $row['spec'];
-                      $email = $row['email'];
-                      $password = $row['password'];
-                      $docFees = $row['docFees'];
-                      
-                      echo "<tr>
-                        <td>$username</td>
-                        <td>$spec</td>
-                        <td>$email</td>
-                        <td>$password</td>
-                        <td>$docFees</td>
-                      </tr>";
-                    }
+  </main>
 
-                  ?>
-                </tbody>
-              </table>
-        <br>
-      </div>
-    
+  <script>
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
 
-    <div class="tab-pane fade" id="list-pat" role="tabpanel" aria-labelledby="list-pat-list">
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabButtons.forEach((button) => {
+          button.classList.remove('bg-brand-50', 'text-brand-700');
+          button.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-brand-50', 'text-brand-700');
+        btn.classList.remove('text-slate-600');
 
-       <div class="col-md-8">
-      <form class="form-group" action="patientsearch.php" method="post">
-        <div class="row">
-        <div class="col-md-10"><input type="text" name="patient_contact" placeholder="Enter Contact" class = "form-control"></div>
-        <div class="col-md-2"><input type="submit" name="patient_search_submit" class="btn btn-primary" value="Search"></div></div>
-      </form>
-    </div>
-        
-              <table class="table table-hover">
-                <thead>
-                  <tr>
-                  <th scope="col">Patient ID</th>
-                    <th scope="col">First Name</th>
-                    <th scope="col">Last Name</th>
-                    <th scope="col">Gender</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Contact</th>
-                    <th scope="col">Password</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php 
-                    $con=mysqli_connect("localhost","root","","myhmsdb");
-                    global $con;
-                    $query = "select * from patreg";
-                    $result = mysqli_query($con,$query);
-                    while ($row = mysqli_fetch_array($result)){
-                      $pid = $row['pid'];
-                      $fname = $row['fname'];
-                      $lname = $row['lname'];
-                      $gender = $row['gender'];
-                      $email = $row['email'];
-                      $contact = $row['contact'];
-                      $password = $row['password'];
-                      
-                      echo "<tr>
-                        <td>$pid</td>
-                        <td>$fname</td>
-                        <td>$lname</td>
-                        <td>$gender</td>
-                        <td>$email</td>
-                        <td>$contact</td>
-                        <td>$password</td>
-                      </tr>";
-                    }
-
-                  ?>
-                </tbody>
-              </table>
-        <br>
-      </div>
-
-
-      <div class="tab-pane fade" id="list-pres" role="tabpanel" aria-labelledby="list-pres-list">
-
-       <div class="col-md-8">
-  
-        <div class="row">
-        
-    
-        
-              <table class="table table-hover">
-                <thead>
-                  <tr>
-                  <th scope="col">Doctor</th>
-                    <th scope="col">Patient ID</th>
-                    <th scope="col">Appointment ID</th>
-                    <th scope="col">First Name</th>
-                    <th scope="col">Last Name</th>
-                    <th scope="col">Appointment Date</th>
-                    <th scope="col">Appointment Time</th>
-                    <th scope="col">Disease</th>
-                    <th scope="col">Allergy</th>
-                    <th scope="col">Prescription</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php 
-                    $con=mysqli_connect("localhost","root","","myhmsdb");
-                    global $con;
-                    $query = "select * from prestb";
-                    $result = mysqli_query($con,$query);
-                    while ($row = mysqli_fetch_array($result)){
-                      $doctor = $row['doctor'];
-                      $pid = $row['pid'];
-                      $ID = $row['ID'];
-                      $fname = $row['fname'];
-                      $lname = $row['lname'];
-                      $appdate = $row['appdate'];
-                      $apptime = $row['apptime'];
-                      $disease = $row['disease'];
-                      $allergy = $row['allergy'];
-                      $pres = $row['prescription'];
-
-                      
-                      echo "<tr>
-                        <td>$doctor</td>
-                        <td>$pid</td>
-                        <td>$ID</td>
-                        <td>$fname</td>
-                        <td>$lname</td>
-                        <td>$appdate</td>
-                        <td>$apptime</td>
-                        <td>$disease</td>
-                        <td>$allergy</td>
-                        <td>$pres</td>
-                      </tr>";
-                    }
-
-                  ?>
-                </tbody>
-              </table>
-        <br>
-      </div>
-      </div>
-      </div>
-
-
-
-
-      <div class="tab-pane fade" id="list-app" role="tabpanel" aria-labelledby="list-pat-list">
-
-         <div class="col-md-8">
-      <form class="form-group" action="appsearch.php" method="post">
-        <div class="row">
-        <div class="col-md-10"><input type="text" name="app_contact" placeholder="Enter Contact" class = "form-control"></div>
-        <div class="col-md-2"><input type="submit" name="app_search_submit" class="btn btn-primary" value="Search"></div></div>
-      </form>
-    </div>
-        
-              <table class="table table-hover">
-                <thead>
-                  <tr>
-                  <th scope="col">Appointment ID</th>
-                  <th scope="col">Patient ID</th>
-                    <th scope="col">First Name</th>
-                    <th scope="col">Last Name</th>
-                    <th scope="col">Gender</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Contact</th>
-                    <th scope="col">Doctor Name</th>
-                    <th scope="col">Consultancy Fees</th>
-                    <th scope="col">Appointment Date</th>
-                    <th scope="col">Appointment Time</th>
-                    <th scope="col">Appointment Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php 
-
-                    $con=mysqli_connect("localhost","root","","myhmsdb");
-                    global $con;
-
-                    $query = "select * from appointmenttb;";
-                    $result = mysqli_query($con,$query);
-                    while ($row = mysqli_fetch_array($result)){
-                  ?>
-                      <tr>
-                        <td><?php echo $row['ID'];?></td>
-                        <td><?php echo $row['pid'];?></td>
-                        <td><?php echo $row['fname'];?></td>
-                        <td><?php echo $row['lname'];?></td>
-                        <td><?php echo $row['gender'];?></td>
-                        <td><?php echo $row['email'];?></td>
-                        <td><?php echo $row['contact'];?></td>
-                        <td><?php echo $row['doctor'];?></td>
-                        <td><?php echo $row['docFees'];?></td>
-                        <td><?php echo $row['appdate'];?></td>
-                        <td><?php echo $row['apptime'];?></td>
-                        <td>
-                    <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Active";
-                    }
-                    if(($row['userStatus']==0) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Cancelled by Patient";
-                    }
-
-                    if(($row['userStatus']==1) && ($row['doctorStatus']==0))  
-                    {
-                      echo "Cancelled by Doctor";
-                    }
-                        ?></td>
-                      </tr>
-                    <?php } ?>
-                </tbody>
-              </table>
-        <br>
-      </div>
-
-<div class="tab-pane fade" id="list-messages" role="tabpanel" aria-labelledby="list-messages-list">...</div>
-
-      <div class="tab-pane fade" id="list-settings" role="tabpanel" aria-labelledby="list-settings-list">
-        <form class="form-group" method="post" action="admin-panel1.php">
-          <div class="row">
-                  <div class="col-md-4"><label>Doctor Name:</label></div>
-                  <div class="col-md-8"><input type="text" class="form-control" name="doctor" onkeydown="return alphaOnly(event);" required></div><br><br>
-                  <div class="col-md-4"><label>Specialization:</label></div>
-                  <div class="col-md-8">
-                   <select name="special" class="form-control" id="special" required="required">
-                      <option value="head" name="spec" disabled selected>Select Specialization</option>
-                      <option value="General" name="spec">General</option>
-                      <option value="Cardiologist" name="spec">Cardiologist</option>
-                      <option value="Neurologist" name="spec">Neurologist</option>
-                      <option value="Pediatrician" name="spec">Pediatrician</option>
-                    </select>
-                    </div><br><br>
-                  <div class="col-md-4"><label>Email ID:</label></div>
-                  <div class="col-md-8"><input type="email"  class="form-control" name="demail" required></div><br><br>
-                  <div class="col-md-4"><label>Password:</label></div>
-                  <div class="col-md-8"><input type="password" class="form-control"  onkeyup='check();' name="dpassword" id="dpassword"  required></div><br><br>
-                  <div class="col-md-4"><label>Confirm Password:</label></div>
-                  <div class="col-md-8"  id='cpass'><input type="password" class="form-control" onkeyup='check();' name="cdpassword" id="cdpassword" required>&nbsp &nbsp<span id='message'></span> </div><br><br>
-                   
-                  
-                  <div class="col-md-4"><label>Consultancy Fees:</label></div>
-                  <div class="col-md-8"><input type="text" class="form-control"  name="docFees" required></div><br><br>
-                </div>
-          <input type="submit" name="docsub" value="Add Doctor" class="btn btn-primary">
-        </form>
-      </div>
-
-      <div class="tab-pane fade" id="list-settings1" role="tabpanel" aria-labelledby="list-settings1-list">
-        <form class="form-group" method="post" action="admin-panel1.php">
-          <div class="row">
-          
-                  <div class="col-md-4"><label>Email ID:</label></div>
-                  <div class="col-md-8"><input type="email"  class="form-control" name="demail" required></div><br><br>
-                  
-                </div>
-          <input type="submit" name="docsub1" value="Delete Doctor" class="btn btn-primary" onclick="confirm('do you really want to delete?')">
-        </form>
-      </div>
-
-
-       <div class="tab-pane fade" id="list-attend" role="tabpanel" aria-labelledby="list-attend-list">...</div>
-
-       <div class="tab-pane fade" id="list-mes" role="tabpanel" aria-labelledby="list-mes-list">
-
-         <div class="col-md-8">
-      <form class="form-group" action="messearch.php" method="post">
-        <div class="row">
-        <div class="col-md-10"><input type="text" name="mes_contact" placeholder="Enter Contact" class = "form-control"></div>
-        <div class="col-md-2"><input type="submit" name="mes_search_submit" class="btn btn-primary" value="Search"></div></div>
-      </form>
-    </div>
-        
-              <table class="table table-hover">
-                <thead>
-                  <tr>
-                    <th scope="col">User Name</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Contact</th>
-                    <th scope="col">Message</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php 
-
-                    $con=mysqli_connect("localhost","root","","myhmsdb");
-                    global $con;
-
-                    $query = "select * from contact;";
-                    $result = mysqli_query($con,$query);
-                    while ($row = mysqli_fetch_array($result)){
-              
-                      #$fname = $row['fname'];
-                      #$lname = $row['lname'];
-                      #$email = $row['email'];
-                      #$contact = $row['contact'];
-                  ?>
-                      <tr>
-                        <td><?php echo $row['name'];?></td>
-                        <td><?php echo $row['email'];?></td>
-                        <td><?php echo $row['contact'];?></td>
-                        <td><?php echo $row['message'];?></td>
-                      </tr>
-                    <?php } ?>
-                </tbody>
-              </table>
-        <br>
-      </div>
-
-
-
-    </div>
-  </div>
-</div>
-   </div>
-    <!-- Optional JavaScript -->
-    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.11.0/umd/popper.min.js" integrity="sha384-b/U6ypiBEHpOf/4+1nzFpr53nxSS+GLCkfwBdFNTxtclqqenISfwAzpKaMNFNmj4" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/js/bootstrap.min.js" integrity="sha384-h0AbiXch4ZDo7tp9hKZ4TsHbi047NrKGLO3SEJAg45jXxnGIfYzk4Si90RDIqNm1" crossorigin="anonymous"></script>
-   <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/6.10.1/sweetalert2.all.min.js"></script>
-  </body>
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== target);
+        });
+      });
+    });
+  </script>
+</body>
 </html>

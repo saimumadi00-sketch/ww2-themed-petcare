@@ -1,52 +1,36 @@
 <?php
-session_start();
-$con=mysqli_connect("localhost","root","","myhmsdb");
-if(isset($_POST['adsub'])){
-	$username=$_POST['username1'];
-	$password=$_POST['password2'];
-	$query="select * from admintb where username='$username' and password='$password';";
-	$result=mysqli_query($con,$query);
-	if(mysqli_num_rows($result)==1)
-	{
-		$_SESSION['username']=$username;
-		header("Location:admin-panel1.php");
-	}
-	else
-		// header("Location:error2.php");
-		echo("<script>alert('Invalid Username or Password. Try Again!');
-          window.location.href = 'index.php';</script>");
-}
-if(isset($_POST['update_data']))
-{
-	$contact=$_POST['contact'];
-	$status=$_POST['status'];
-	$query="update appointmenttb set payment='$status' where contact='$contact';";
-	$result=mysqli_query($con,$query);
-	if($result)
-		header("Location:updated.php");
-}
+require_once __DIR__ . '/common.php';
 
+$con = db();
 
+if (isset($_POST['adsub'])) {
+    $username = (string) post('username1', '');
+    $password = (string) post('password2', '');
 
+    if ($username === '' || $password === '') {
+        echo "<script>alert('Username and password are required.');window.location.href='index.php';</script>";
+        exit;
+    }
 
-function display_docs()
-{
-	global $con;
-	$query="select * from doctb";
-	$result=mysqli_query($con,$query);
-	while($row=mysqli_fetch_array($result))
-	{
-		$name=$row['name'];
-		# echo'<option value="" disabled selected>Select Doctor</option>';
-		echo '<option value="'.$name.'">'.$name.'</option>';
-	}
+    $stmt = mysqli_prepare($con, "SELECT username, password FROM admintb WHERE username = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "s", $username);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $row = mysqli_fetch_assoc($result);
+
+    if ($row && verify_password_with_legacy_support($password, (string) $row['password'])) {
+        if (!is_password_hashed((string) $row['password'])) {
+            $newHash = password_hash($password, PASSWORD_DEFAULT);
+            $update = mysqli_prepare($con, "UPDATE admintb SET password = ? WHERE username = ?");
+            mysqli_stmt_bind_param($update, "ss", $newHash, $username);
+            mysqli_stmt_execute($update);
+        }
+
+        $_SESSION['admin_username'] = $row['username'];
+        redirect('admin-panel1.php');
+    }
+
+    echo "<script>alert('Invalid Username or Password. Try Again!');window.location.href='index.php';</script>";
+    exit;
 }
 
-if(isset($_POST['doc_sub']))
-{
-	$name=$_POST['name'];
-	$query="insert into doctb(name)values('$name')";
-	$result=mysqli_query($con,$query);
-	if($result)
-		header("Location:adddoc.php");
-}

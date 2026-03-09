@@ -1,207 +1,192 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-	<title>HMS</title>
-	<link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
-<link rel="stylesheet" type="text/css" href="style1.css">
-<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
-<!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous"> -->
-
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-
-<link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-
-<style >
-     .form-control {
-    border-radius: 0.75rem;
-}
-</style>
-
-<script>
-    var check = function() {
-  if (document.getElementById('password').value ==
-    document.getElementById('cpassword').value) {
-    document.getElementById('message').style.color = '#5dd05d';
-    document.getElementById('message').innerHTML = 'Matched';
-  } else {
-    document.getElementById('message').style.color = '#f55252';
-    document.getElementById('message').innerHTML = 'Not Matching';
-  }
-}
-
-function alphaOnly(event) {
-  var key = event.keyCode;
-  return ((key >= 65 && key <= 90) || key == 8 || key == 32);
-};
-
-function checklen()
-{
-    var pass1 = document.getElementById("password");  
-    if(pass1.value.length<6){  
-        alert("Password must be at least 6 characters long. Try again!");  
-        return false;  
-  }  
-}
-
-</script>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Care Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#effcf6',
+                            100: '#d8f7e8',
+                            500: '#0f766e',
+                            600: '#0d5f59',
+                            700: '#0a4c48'
+                        },
+                        accent: {
+                            500: '#ea580c',
+                            600: '#c2410c'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        body: ['"Outfit"', 'sans-serif']
+                    },
+                    boxShadow: {
+                        panel: '0 18px 40px -24px rgba(15, 118, 110, 0.45)'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.jpg" />
+    <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
 </head>
+<body class="min-h-screen bg-gradient-to-br from-brand-100 via-white to-orange-100 font-body text-slate-800">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_18%_18%,rgba(15,118,110,0.15),transparent_40%),radial-gradient(circle_at_88%_10%,rgba(234,88,12,0.2),transparent_30%)]"></div>
 
-<!------ Include the above in your HEAD tag ---------->
-<body>
-<nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav" >
-    <div class="container">
+    <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8">
+            <a href="index.php" class="font-display text-lg font-semibold text-brand-700">
+                <i class="fa fa-paw mr-2"></i>Pet Care Portal
+            </a>
+            <nav class="flex items-center gap-2 text-sm font-medium md:gap-4">
+                <a href="index.php" class="rounded-lg px-3 py-2 text-brand-700 transition hover:bg-brand-50">Home</a>
+                <a href="services.html" class="rounded-lg px-3 py-2 text-slate-700 transition hover:bg-slate-100">About</a>
+                <a href="contact.html" class="rounded-lg px-3 py-2 text-slate-700 transition hover:bg-slate-100">Contact</a>
+            </nav>
+        </div>
+    </header>
 
-      <a class="navbar-brand js-scroll-trigger" href="#" style="margin-top: 10px;margin-left:-65px;font-family: 'IBM Plex Sans', sans-serif;"><h4><i class="fa fa-user-plus" aria-hidden="true"></i>&nbsp GLOBAL HOSPITALS</h4></a>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarResponsive">
-        <ul class="navbar-nav ml-auto">
-          <li class="nav-item" style="margin-right: 40px;">
-            <a class="nav-link js-scroll-trigger" href="index.php" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>HOME</h6></a>
-          </li>
-  
-          <li class="nav-item" style="margin-right: 40px;">
-            <a class="nav-link js-scroll-trigger" href="services.html" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>ABOUT US</h6></a>
-          </li>
-
-          <li class="nav-item">
-            <a class="nav-link js-scroll-trigger" href="contact.html" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>CONTACT</h6></a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-
-	
-
-<div class="container register" style="font-family: 'IBM Plex Sans', sans-serif;">
-                <div class="row">
-                    <div class="col-md-3 register-left" style="margin-top: 10%;right: 5%">
-                        <img src="https://image.ibb.co/n7oTvU/logo_white.png" alt=""/>
-                        <h3>Welcome</h3>
-                       
+    <main class="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 md:grid-cols-12 md:px-8 md:py-12">
+        <section class="md:col-span-4 lg:col-span-5">
+            <div class="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-panel backdrop-blur md:p-8">
+                <img src="images/hitlercat.jpg" alt="Pet care" class="h-48 w-full rounded-2xl object-cover md:h-60">
+                <h1 class="mt-5 font-display text-3xl font-bold text-brand-700 md:text-4xl">Care starts here</h1>
+                <p class="mt-3 text-sm leading-relaxed text-slate-600 md:text-base">
+                    Create pet profiles, book appointments, manage veterinarian records, and keep prescriptions organized in one place.
+                </p>
+                <div class="mt-5 grid grid-cols-2 gap-3 text-xs md:text-sm">
+                    <div class="rounded-xl bg-brand-50 p-3">
+                        <p class="font-semibold text-brand-700">Fast onboarding</p>
+                        <p class="mt-1 text-slate-600">Register pet owners in minutes.</p>
                     </div>
-                    <div class="col-md-9 register-right" style="margin-top: 40px;left: 80px;">
-                        <ul class="nav nav-tabs nav-justified" id="myTab" role="tablist" style="width: 40%;">
-                            <li class="nav-item">
-                                <a class="nav-link active" id="home-tab" data-toggle="tab" href="#home" role="tab" aria-controls="home" aria-selected="true">Patient</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" id="profile-tab" data-toggle="tab" href="#profile" role="tab" aria-controls="profile" aria-selected="false">Doctor</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" id="profile-tab" data-toggle="tab" href="#admin" role="tab" aria-controls="admin" aria-selected="false">Receptionist</a>
-                            </li>
-                        </ul>
-                        <div class="tab-content" id="myTabContent">
-                            <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
-                                <h3 class="register-heading">Register as Patient</h3>
-                                <form method="post" action="func2.php">
-                                <div class="row register-form">
-                                    
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control"  placeholder="First Name *" name="fname"  onkeydown="return alphaOnly(event);" required/>
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="email" class="form-control" placeholder="Your Email *" name="email"  />
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" class="form-control" placeholder="Password *" id="password" name="password" onkeyup='check();' required/>
-                                        </div>
-                                        
-                                        <div class="form-group">
-                                            <div class="maxl">
-                                                <label class="radio inline"> 
-                                                    <input type="radio" name="gender" value="Male" checked>
-                                                    <span> Male </span> 
-                                                </label>
-                                                <label class="radio inline"> 
-                                                    <input type="radio" name="gender" value="Female">
-                                                    <span>Female </span> 
-                                                </label>
-                                            </div>
-                                            <a href="index1.php">Already have an account?</a>
-                                        </div>
-                                    </div>
-                                
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control" placeholder="Last Name *" name="lname" onkeydown="return alphaOnly(event);" required/>
-                                        </div>
-                                        
-                                        <div class="form-group">
-                                            <input type="tel" minlength="10" maxlength="10" name="contact" class="form-control" placeholder="Your Phone *"  />
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" class="form-control"  id="cpassword" placeholder="Confirm Password *" name="cpassword"  onkeyup='check();' required/><span id='message'></span>
-                                        </div>
-                                        <input type="submit" class="btnRegister" name="patsub1" onclick="return checklen();" value="Register"/>
-                                    </div>
-
-                                </div>
-                            </form>
-                            </div>
-
-                            
-                            <div class="tab-pane fade show" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                                <h3  class="register-heading">Login as Doctor</h3>
-                                <form method="post" action="func1.php">
-                                <div class="row register-form">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control" placeholder="User Name *" name="username3" onkeydown="return alphaOnly(event);" required/>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="password" class="form-control" placeholder="Password *" name="password3" required/>
-                                        </div>
-                                        
-                                        <input type="submit" class="btnRegister" name="docsub1" value="Login"/>
-                                    </div>
-                                </div>
-                            </form>
-                            </div>
-
-
-                            <div class="tab-pane fade show" id="admin" role="tabpanel" aria-labelledby="profile-tab">
-                                <h3  class="register-heading">Login as Admin</h3>
-                                <form method="post" action="func3.php">
-                                <div class="row register-form">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control" placeholder="User Name *" name="username1" onkeydown="return alphaOnly(event);" required/>
-                                        </div>
-                                        
-
-
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="password" class="form-control" placeholder="Password *" name="password2" required/>
-                                        </div>
-                                        
-                                        <input type="submit" class="btnRegister" name="adsub" value="Login"/>
-                                    </div>
-                                </div>
-                            </form>
-                            </div>
-                        </div>
-
+                    <div class="rounded-xl bg-orange-50 p-3">
+                        <p class="font-semibold text-accent-600">Clear workflows</p>
+                        <p class="mt-1 text-slate-600">Separate dashboards for each role.</p>
                     </div>
                 </div>
-
             </div>
-    </body>
+        </section>
 
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+        <section class="md:col-span-8 lg:col-span-7">
+            <div class="overflow-hidden rounded-3xl border border-white/60 bg-white/85 shadow-panel backdrop-blur">
+                <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50">
+                    <button type="button" class="tab-btn border-b-2 border-brand-600 px-4 py-3 text-sm font-semibold text-brand-700" data-tab="pet-tab">Pet</button>
+                    <button type="button" class="tab-btn border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-500" data-tab="vet-tab">Veterinarian</button>
+                    <button type="button" class="tab-btn border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-500" data-tab="admin-tab">Admin</button>
+                </div>
 
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-    </html>
+                <div class="p-5 md:p-8">
+                    <div id="pet-tab" class="tab-panel">
+                        <h2 class="font-display text-2xl font-semibold text-slate-900">Register pet owner</h2>
+                        <p class="mt-1 text-sm text-slate-600">Create an account to access appointment booking and treatment history.</p>
+                        <form method="post" action="func2.php" class="mt-6 grid gap-4 md:grid-cols-2">
+                            <input type="text" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Pet name" name="pet_name" required>
+                            <input type="text" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Species" name="species" required>
+                            <input type="email" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100 md:col-span-2" placeholder="Owner email" name="owner_email" required>
+                            <input type="tel" minlength="10" maxlength="10" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Owner contact" name="owner_contact" required>
+                            <div class="rounded-xl border border-slate-300 px-4 py-2.5">
+                                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Breed</p>
+                                <div class="mt-2 flex gap-4 text-sm">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="radio" name="breed" value="Male" checked class="accent-brand-600">
+                                        <span>Male</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="radio" name="breed" value="Female" class="accent-brand-600">
+                                        <span>Female</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <input type="password" id="password" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Password (min 6 chars)" name="password" required>
+                            <div>
+                                <input type="password" id="cpassword" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Confirm password" name="cpassword" required>
+                                <p id="password-message" class="mt-1 text-xs text-slate-500"></p>
+                            </div>
+                            <div class="md:col-span-2 flex items-center justify-between pt-2">
+                                <a href="index1.php" class="text-sm font-medium text-brand-700 hover:text-brand-600">Already have an account?</a>
+                                <button type="submit" name="patsub1" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">Register</button>
+                            </div>
+                        </form>
+                    </div>
 
-  
+                    <div id="vet-tab" class="tab-panel hidden">
+                        <h2 class="font-display text-2xl font-semibold text-slate-900">Veterinarian login</h2>
+                        <p class="mt-1 text-sm text-slate-600">Access appointment queue and prescription tools.</p>
+                        <form method="post" action="func1.php" class="mt-6 grid gap-4 md:max-w-md">
+                            <input type="text" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Username" name="username3" required>
+                            <input type="password" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Password" name="password3" required>
+                            <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700" name="docsub1">Login</button>
+                        </form>
+                    </div>
+
+                    <div id="admin-tab" class="tab-panel hidden">
+                        <h2 class="font-display text-2xl font-semibold text-slate-900">Admin login</h2>
+                        <p class="mt-1 text-sm text-slate-600">Manage veterinarians, appointments, and contact queries.</p>
+                        <form method="post" action="func3.php" class="mt-6 grid gap-4 md:max-w-md">
+                            <input type="text" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Username" name="username1" required>
+                            <input type="password" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100" placeholder="Password" name="password2" required>
+                            <button type="submit" class="rounded-xl bg-accent-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-600" name="adsub">Login</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+        tabButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                tabButtons.forEach((button) => {
+                    button.classList.remove('text-brand-700', 'border-brand-600');
+                    button.classList.add('text-slate-500', 'border-transparent');
+                });
+                btn.classList.add('text-brand-700', 'border-brand-600');
+                btn.classList.remove('text-slate-500', 'border-transparent');
+
+                tabPanels.forEach((panel) => {
+                    panel.classList.toggle('hidden', panel.id !== target);
+                });
+            });
+        });
+
+        const passwordInput = document.getElementById('password');
+        const confirmInput = document.getElementById('cpassword');
+        const message = document.getElementById('password-message');
+
+        function validatePasswords() {
+            if (!confirmInput.value) {
+                message.textContent = '';
+                return;
+            }
+            if (passwordInput.value.length < 6) {
+                message.textContent = 'Password must be at least 6 characters.';
+                message.className = 'mt-1 text-xs text-red-600';
+                return;
+            }
+            if (passwordInput.value === confirmInput.value) {
+                message.textContent = 'Passwords match.';
+                message.className = 'mt-1 text-xs text-brand-700';
+            } else {
+                message.textContent = 'Passwords do not match.';
+                message.className = 'mt-1 text-xs text-red-600';
+            }
+        }
+
+        passwordInput.addEventListener('input', validatePasswords);
+        confirmInput.addEventListener('input', validatePasswords);
+    </script>
+</body>
+</html>
+

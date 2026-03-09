@@ -1,154 +1,145 @@
-<!DOCTYPE html>
 <?php
-include('func1.php');
-$pid='';
-$ID='';
-$appdate='';
-$apptime='';
-$fname = '';
-$lname= '';
-$doctor = $_SESSION['dname'];
-if(isset($_GET['pid']) && isset($_GET['ID']) && ($_GET['appdate']) && isset($_GET['apptime']) && isset($_GET['fname']) && isset($_GET['lname'])) {
-$pid = $_GET['pid'];
-  $ID = $_GET['ID'];
-  $fname = $_GET['fname'];
-  $lname = $_GET['lname'];
-  $appdate = $_GET['appdate'];
-  $apptime = $_GET['apptime'];
-}
+require_once __DIR__ . '/common.php';
 
+require_vet_login();
+$con = db();
+$veterinarian = (string) $_SESSION['dname'];
 
+$petId = (int) get('pet_id', '0');
+$appointmentId = (int) get('appointment_id', '0');
+$petName = (string) get('pet_name', '');
+$species = (string) get('species', '');
+$appointmentDate = (string) get('appointment_date', '');
+$appointmentTime = (string) get('appointment_time', '');
 
-if(isset($_POST['prescribe']) && isset($_POST['pid']) && isset($_POST['ID']) && isset($_POST['appdate']) && isset($_POST['apptime']) && isset($_POST['lname']) && isset($_POST['fname'])){
-  $appdate = $_POST['appdate'];
-  $apptime = $_POST['apptime'];
-  $disease = $_POST['disease'];
-  $allergy = $_POST['allergy'];
-  $fname = $_POST['fname'];
-  $lname = $_POST['lname'];
-  $pid = $_POST['pid'];
-  $ID = $_POST['ID'];
-  $prescription = $_POST['prescription'];
-  
-  $query=mysqli_query($con,"insert into prestb(doctor,pid,ID,fname,lname,appdate,apptime,disease,allergy,prescription) values ('$doctor','$pid','$ID','$fname','$lname','$appdate','$apptime','$disease','$allergy','$prescription')");
-    if($query)
-    {
-      echo "<script>alert('Prescribed successfully!');</script>";
+if (isset($_POST['prescribe'])) {
+    require_csrf();
+
+    $petId = (int) post('pet_id', '0');
+    $appointmentId = (int) post('appointment_id', '0');
+    $petName = (string) post('pet_name', '');
+    $species = (string) post('species', '');
+    $appointmentDate = (string) post('appointment_date', '');
+    $appointmentTime = (string) post('appointment_time', '');
+    $diagnosis = (string) post('diagnosis', '');
+    $allergies = (string) post('allergies', '');
+    $treatment = (string) post('treatment', '');
+
+    if ($petId <= 0 || $appointmentId <= 0 || $petName === '' || $species === '' || $diagnosis === '' || $treatment === '') {
+        echo "<script>alert('Missing required fields.');</script>";
+    } else {
+        $checkStmt = mysqli_prepare($con, "SELECT appointment_id FROM appointmenttb WHERE appointment_id = ? AND pet_id = ? AND veterinarian = ? LIMIT 1");
+        mysqli_stmt_bind_param($checkStmt, "iis", $appointmentId, $petId, $veterinarian);
+        mysqli_stmt_execute($checkStmt);
+        $checkResult = mysqli_stmt_get_result($checkStmt);
+
+        if (!mysqli_fetch_assoc($checkResult)) {
+            echo "<script>alert('Invalid appointment selected.');</script>";
+        } else {
+            $existsStmt = mysqli_prepare($con, "SELECT appointment_id FROM prescriptions WHERE appointment_id = ? AND pet_id = ? LIMIT 1");
+            mysqli_stmt_bind_param($existsStmt, "ii", $appointmentId, $petId);
+            mysqli_stmt_execute($existsStmt);
+            $existsResult = mysqli_stmt_get_result($existsStmt);
+
+            if (mysqli_fetch_assoc($existsResult)) {
+                $updateStmt = mysqli_prepare($con, "UPDATE prescriptions SET diagnosis = ?, allergies = ?, treatment_plan = ? WHERE appointment_id = ? AND pet_id = ? AND veterinarian = ?");
+                mysqli_stmt_bind_param($updateStmt, "sssiis", $diagnosis, $allergies, $treatment, $appointmentId, $petId, $veterinarian);
+                $ok = mysqli_stmt_execute($updateStmt);
+            } else {
+                $insertStmt = mysqli_prepare(
+                    $con,
+                    "INSERT INTO prescriptions (veterinarian, pet_id, appointment_id, pet_name, species, appointment_date, appointment_time, diagnosis, allergies, treatment_plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                );
+                mysqli_stmt_bind_param($insertStmt, "siisssssss", $veterinarian, $petId, $appointmentId, $petName, $species, $appointmentDate, $appointmentTime, $diagnosis, $allergies, $treatment);
+                $ok = mysqli_stmt_execute($insertStmt);
+            }
+
+            if (!empty($ok)) {
+                echo "<script>alert('Prescription saved successfully.');window.location.href='veterinarian-panel.php';</script>";
+                exit;
+            }
+            echo "<script>alert('Unable to process your request. Try again.');</script>";
+        }
     }
-    else{
-      echo "<script>alert('Unable to process your request. Try again!');</script>";
-    }
-  // else{
-  //   echo "<script>alert('GET is not working!');</script>";
-  // }initial
-  // enga error?
 }
-
 ?>
-
 <html lang="en">
-  <head>
-
-
-    <!-- Required meta tags -->
+<head>
     <meta charset="utf-8">
-    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
-    <meta name="viewport" content="width=device-width, -scale=1, shrink-to-fit=no">
-    <link rel="stylesheet" type="text/css" href="font-awesome-4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css">
-    <!-- Bootstrap CSS -->
-    
-        <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
-
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/css/bootstrap.min.css" integrity="sha384-/Y6pD6FV/Vv2HJnA6t+vslU6fwYXjCFtcEpHbNJ0lyAFsXTsjBbfaDjzALeQsN6M" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    
-    <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
-      <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-  <a class="navbar-brand" href="#"><i class="fa fa-user-plus" aria-hidden="true"></i> Global Hospital </a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-
-  <style >
-    .bg-primary {
-    background: -webkit-linear-gradient(left, #3931af, #00c6ff);
-}
-.list-group-item.active {
-    z-index: 2;
-    color: #fff;
-    background-color: #342ac1;
-    border-color: #007bff;
-}
-.text-primary {
-    color: #342ac1!important;
-}
-
-.btn-primary{
-  background-color: #3c50c1;
-  border-color: #3c50c1;
-}
-  </style>
-
-<div class="collapse navbar-collapse" id="navbarSupportedContent">
-     <ul class="navbar-nav mr-auto">
-       <li class="nav-item">
-        <a class="nav-link" href="logout1.php"><i class="fa fa-sign-out" aria-hidden="true"></i>Logout</a>
-        
-      </li>
-       <li class="nav-item">
-       <a class="nav-link" href="doctor-panel.php"><i class="fa fa-sign-out" aria-hidden="true"></i>Back</a>
-      </li>
-    </ul>
-  </div>
-</nav>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prescribe Treatment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#0f766e',
+                            600: '#0d5f59'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        body: ['"Outfit"', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
 </head>
-  <style type="text/css">
-    button:hover{cursor:pointer;}
-    #inputbtn:hover{cursor:pointer;}
-  </style>
+<body class="min-h-screen bg-gradient-to-br from-emerald-100 via-white to-teal-100 font-body text-slate-800">
+    <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 md:px-8">
+            <a href="#" class="font-display text-lg font-semibold text-brand-600">
+                <i class="fa fa-file-text-o mr-2"></i>Prescription Form
+            </a>
+            <div class="flex gap-2">
+                <a href="veterinarian-panel.php" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                    <i class="fa fa-arrow-left mr-1"></i>Back
+                </a>
+                <a href="logout1.php" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                    <i class="fa fa-sign-out mr-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </header>
 
-<body style="padding-top:50px;">
-   <div class="container-fluid" style="margin-top:50px;">
-    <h3 style = "margin-left: 40%;  padding-bottom: 20px; font-family: 'IBM Plex Sans', sans-serif;"> Welcome &nbsp<?php echo $doctor ?>
-   </h3>
+    <main class="mx-auto max-w-5xl px-4 py-8 md:px-8">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-lg md:p-8">
+            <h1 class="font-display text-2xl font-semibold text-slate-900">Prescription for <?php echo e($petName); ?> (<?php echo e($species); ?>)</h1>
+            <p class="mt-2 text-sm text-slate-600">Veterinarian: Dr. <?php echo e($veterinarian); ?> | Date: <?php echo e($appointmentDate); ?> | Time: <?php echo e($appointmentTime); ?></p>
 
-   <div class="tab-pane" id="list-pres" role="tabpanel" aria-labelledby="list-pres-list">
-        <form class="form-group" name="prescribeform" method="post" action="prescribe.php">
-        
-          <div class="row">
-                  <div class="col-md-4"><label>Disease:</label></div>
-                  <div class="col-md-8">
-                  <!-- <input type="text" class="form-control" name="disease" required> -->
-                  <textarea id="disease" cols="86" rows ="5" name="disease" required></textarea>
-                  </div><br><br><br>
-                  
-                  <div class="col-md-4"><label>Allergies:</label></div>
-                  <div class="col-md-8">
-                  <!-- <input type="text"  class="form-control" name="allergy" required> -->
-                  <textarea id="allergy" cols="86" rows ="5" name="allergy" required></textarea>
-                  </div><br><br><br>
-                  <div class="col-md-4"><label>Prescription:</label></div>
-                  <div class="col-md-8">
-                  <!-- <input type="text" class="form-control"  name="prescription"  required> -->
-                  <textarea id="prescription" cols="86" rows ="10" name="prescription" required></textarea>
-                  </div><br><br><br>
-                  <input type="hidden" name="fname" value="<?php echo $fname ?>" />
-                  <input type="hidden" name="lname" value="<?php echo $lname ?>" />
-                  <input type="hidden" name="appdate" value="<?php echo $appdate ?>" />
-                  <input type="hidden" name="apptime" value="<?php echo $apptime ?>" />
-                  <input type="hidden" name="pid" value="<?php echo $pid ?>" />
-                  <input type="hidden" name="ID" value="<?php echo $ID ?>" />
-                  <br><br><br><br>
-          <input type="submit" name="prescribe" value="Prescribe" class="btn btn-primary" style="margin-left: 40pc;">
-          
-        </form>
-        <br>
-        
-      </div>
-      </div>
-      
+            <form class="mt-6 space-y-4" method="post" action="prescribe.php">
+                <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
+                <input type="hidden" name="pet_name" value="<?php echo e($petName); ?>">
+                <input type="hidden" name="species" value="<?php echo e($species); ?>">
+                <input type="hidden" name="appointment_date" value="<?php echo e($appointmentDate); ?>">
+                <input type="hidden" name="appointment_time" value="<?php echo e($appointmentTime); ?>">
+                <input type="hidden" name="pet_id" value="<?php echo e((string) $petId); ?>">
+                <input type="hidden" name="appointment_id" value="<?php echo e((string) $appointmentId); ?>">
 
-  
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Diagnosis</label>
+                    <textarea name="diagnosis" required class="h-28 w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"></textarea>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Allergies</label>
+                    <textarea name="allergies" class="h-24 w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"></textarea>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700">Treatment plan</label>
+                    <textarea name="treatment" required class="h-40 w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" name="prescribe" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Save Prescription</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

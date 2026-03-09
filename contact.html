@@ -1,99 +1,109 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Us</title>
-<link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
-<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" type="text/css" href="contact.css">
-<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
-<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-<script >
-    function alphaOnly(event) {
-  var key = event.keyCode;
-  return ((key >= 65 && key <= 90) || key == 8 || key == 32);
-};
-  </script>
-
-<style >
-    body{
-    background: -webkit-linear-gradient(left, #3931af, #00c6ff);
-}
-  .contact-form {
-    background: #f8f9fa;
-    border-top-left-radius: 10% 50%;
-    border-bottom-left-radius: 10% 50%;
-    border-top-right-radius: 10% 50%;
-    border-bottom-right-radius: 10% 50%;
-}
-</style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#0f766e',
+                            600: '#0d5f59'
+                        },
+                        accent: {
+                            500: '#ea580c'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        body: ['"Outfit"', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.jpg" />
+    <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav" >
-    <div class="container">
+<body class="min-h-screen bg-gradient-to-br from-teal-50 via-white to-orange-100 font-body text-slate-800">
+    <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8">
+            <a href="index.php" class="font-display text-lg font-semibold text-brand-600">
+                <i class="fa fa-paw mr-2"></i>Pet Care Portal
+            </a>
+            <nav class="flex items-center gap-2 text-sm md:gap-4">
+                <a href="index.php" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">Home</a>
+                <a href="services.html" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">About</a>
+                <a href="contact.html" class="rounded-lg bg-brand-50 px-3 py-2 font-semibold text-brand-600">Contact</a>
+            </nav>
+        </div>
+    </header>
 
-      <a class="navbar-brand js-scroll-trigger" href="index.php" style="margin-top: 10px;margin-left:-65px;font-family: 'IBM Plex Sans', sans-serif;"><h4><i class="fa fa-user-plus" aria-hidden="true"></i>&nbsp GLOBAL HOSPITALS</h4></a>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarResponsive">
-        <ul class="navbar-nav ml-auto">
-          <li class="nav-item" style="margin-right: 40px;">
-            <a class="nav-link js-scroll-trigger" href="index.php" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>HOME</h6></a>
-          </li>
-
-          <li class="nav-item" style="margin-right: 40px;">
-            <a class="nav-link js-scroll-trigger" href="services.html" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>ABOUT US</h6></a>
-          </li>
-
-          <li class="nav-item">
-            <a class="nav-link js-scroll-trigger" href="contact.html" style="color: white;font-family: 'IBM Plex Sans', sans-serif;"><h6>CONTACT</h6></a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-
-
-
-
-
-
-
-
-    <div class="container contact-form" style="font-family: 'IBM Plex Sans', sans-serif;">
-            <div class="contact-image">
-                <img src="https://image.ibb.co/kUagtU/rocket_contact.png" alt="rocket_contact"/>
-            </div>
-            <form method="post" action="contact.php">
-                <h3>Drop Us a Message</h3>
-               <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <input type="text" name="txtName" class="form-control" placeholder="Your Name *" value="" onkeydown="return alphaOnly(event);" required/>
-                        </div>
-                        <div class="form-group">
-                            <input type="email" name="txtEmail" class="form-control" placeholder="Your Email *" value="" required />
-                        </div>
-                        <div class="form-group">
-                            <input type="tel" name="txtPhone" class="form-control" placeholder="Your Phone Number *" value="" minlength="10" maxlength="10" required />
-                        </div>
-                        <div class="form-group" >
-                            <input type="submit" name="btnSubmit" class="btnContact"   value="Send Message" />
+    <main class="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-5 md:px-8">
+        <section class="md:col-span-2">
+            <div class="rounded-3xl border border-white/70 bg-white/70 p-6 shadow-xl backdrop-blur md:p-8">
+                <h1 class="font-display text-3xl font-bold text-slate-900">Reach out to us</h1>
+                <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                    Send your questions, feedback, or partnership requests. We usually respond within one business day.
+                </p>
+                <div class="mt-6 space-y-4 text-sm">
+                    <div class="flex items-center gap-3 rounded-xl bg-brand-50 p-3">
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white"><i class="fa fa-phone"></i></span>
+                        <div>
+                            <p class="font-semibold text-brand-700">Support</p>
+                            <p class="text-slate-600">+880 1XXX-XXXXXX</p>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-group" >
-                            <textarea name="txtMsg" class="form-control" placeholder="Your Message *" style="width: 100%; height: 150px;" required></textarea>
+                    <div class="flex items-center gap-3 rounded-xl bg-orange-50 p-3">
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent-500 text-white"><i class="fa fa-envelope"></i></span>
+                        <div>
+                            <p class="font-semibold text-accent-600">Email</p>
+                            <p class="text-slate-600">care@petportal.local</p>
                         </div>
                     </div>
                 </div>
-            </form>
-</div>
+            </div>
+        </section>
 
+        <section class="md:col-span-3">
+            <form method="post" action="contact.php" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl md:p-8">
+                <h2 class="font-display text-2xl font-semibold text-slate-900">Drop us a message</h2>
+                <p class="mt-1 text-sm text-slate-600">We would love to hear from you.</p>
+
+                <div class="mt-6 grid gap-4 md:grid-cols-2">
+                    <div class="md:col-span-1">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Your name</label>
+                        <input type="text" name="txtName" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="Name" required>
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Your email</label>
+                        <input type="email" name="txtEmail" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="Email" required>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Phone number</label>
+                        <input type="tel" name="txtPhone" minlength="10" maxlength="10" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="Phone number" required>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Message</label>
+                        <textarea name="txtMsg" class="h-36 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="Write your message..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-5 flex justify-end">
+                    <button type="submit" name="btnSubmit" class="rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500">
+                        Send Message
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>
-
-
 

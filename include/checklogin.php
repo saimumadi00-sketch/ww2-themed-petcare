@@ -1,12 +1,10 @@
 <?php
-function check_login()
+require_once dirname(__DIR__) . '/common.php';
+
+function check_login(): void
 {
-if(strlen($_SESSION['login'])==0)
-	{	
-		$host = $_SERVER['HTTP_HOST'];
-		$uri  = rtrim(dirname($_SERVER['PHP_SELF']), '/\\');
-		$extra="./user-login.php";		
-		header("Location: http://$host$uri/$extra");
-	}
+    if (empty($_SESSION['login'])) {
+        redirect('index.php');
+    }
 }
-?>
+
