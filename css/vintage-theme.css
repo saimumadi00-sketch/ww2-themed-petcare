@@ -1,0 +1,91 @@
+:root {
+  --vintage-ink: #1a1208;
+  --vintage-ink-soft: #2a2015;
+  --vintage-parchment: #e8d9b0;
+  --vintage-parchment-light: #efe2be;
+  --vintage-red: #8b1a1a;
+  --vintage-olive: #4a4a1f;
+  --vintage-gold: #b8860b;
+}
+
+body.vintage-body {
+  background-color: var(--vintage-ink-soft) !important;
+  background-image: linear-gradient(
+    135deg,
+    #d7c791 0%,
+    var(--vintage-parchment-light) 56%,
+    #d2bc7f 100%
+  ) !important;
+  color: var(--vintage-ink);
+  font-family: "IM Fell English", serif;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body.vintage-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.07'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.28;
+}
+
+body.vintage-body > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.vintage-body [class*="bg-white"] {
+  background-color: rgba(232, 217, 176, 0.94) !important;
+}
+
+body.vintage-body [class*="border-slate-"] {
+  border-color: rgba(26, 18, 8, 0.35) !important;
+}
+
+body.vintage-body [class*="text-slate-"] {
+  color: #2c2012 !important;
+}
+
+body.vintage-body [class*="text-slate-900"],
+body.vintage-body [class*="text-black"] {
+  color: var(--vintage-ink) !important;
+}
+
+body.vintage-body [class*="text-brand-"] {
+  color: var(--vintage-red) !important;
+}
+
+body.vintage-body [class*="bg-brand-"] {
+  background-color: var(--vintage-ink) !important;
+  color: var(--vintage-parchment) !important;
+}
+
+body.vintage-body [class*="bg-accent-"] {
+  background-color: var(--vintage-olive) !important;
+  color: var(--vintage-parchment) !important;
+}
+
+body.vintage-body [class*="bg-slate-900"],
+body.vintage-body [class*="bg-black"] {
+  background-color: var(--vintage-ink) !important;
+  color: var(--vintage-parchment) !important;
+}
+
+body.vintage-body [class*="hover:bg-slate-700"]:hover,
+body.vintage-body [class*="hover:bg-slate-800"]:hover {
+  background-color: var(--vintage-red) !important;
+  color: var(--vintage-parchment) !important;
+}
+
+body.vintage-body header[class*="bg-white"] {
+  border-bottom: 2px solid rgba(26, 18, 8, 0.45) !important;
+}
+
+body.vintage-body .shadow,
+body.vintage-body .shadow-lg,
+body.vintage-body .shadow-xl {
+  box-shadow: 0 10px 24px rgba(26, 18, 8, 0.2) !important;
+}

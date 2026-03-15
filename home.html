@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tierpflege - Vintage Pet Care</title>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1208;
+      --parchment: #e8d9b0;
+      --parchment-dark: #c9b87a;
+      --red: #8b1a1a;
+      --olive: #4a4a1f;
+      --gold: #b8860b;
+      --faded: #7a6a45;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: #2a2015;
+      font-family: 'IM Fell English', serif;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    .hero {
+      min-height: 100vh;
+      background-color: var(--parchment);
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(139,26,26,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(74,74,31,0.1) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23e8d9b0' surfaceScale='2'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23paper)' opacity='0.4'/%3E%3C/svg%3E");
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 6px double var(--ink);
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at center, transparent 55%, rgba(26,18,8,0.35) 100%);
+      pointer-events: none;
+    }
+
+    .top-banner {
+      background: var(--ink);
+      color: var(--parchment);
+      text-align: center;
+      padding: 6px 20px;
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 60px;
+      border-bottom: 2px solid var(--ink);
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--red); }
+
+    .nav-cta {
+      background: var(--ink);
+      color: var(--parchment) !important;
+      padding: 8px 20px;
+      border: 1px solid var(--ink);
+      transition: background 0.2s, color 0.2s !important;
+    }
+    .nav-cta:hover {
+      background: var(--red) !important;
+      border-color: var(--red);
+      color: var(--parchment) !important;
+    }
+
+    .deco-rule {
+      text-align: center;
+      color: var(--faded);
+      font-size: 1.1rem;
+      letter-spacing: 0.5em;
+      margin: 4px 0;
+      opacity: 0.7;
+    }
+
+    .hero-content {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 0;
+      align-items: stretch;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-left {
+      padding: 70px 60px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 2px solid var(--ink);
+    }
+
+    .overline {
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .overline::before, .overline::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--red);
+      opacity: 0.5;
+    }
+
+    h1.fraktur {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: clamp(3.5rem, 7vw, 6rem);
+      line-height: 1.05;
+      color: var(--ink);
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0 rgba(139,26,26,0.15);
+      animation: fadeSlideUp 0.9s ease both;
+    }
+
+    .hero-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 2.2vw, 1.4rem);
+      font-style: italic;
+      color: var(--faded);
+      margin-bottom: 32px;
+      animation: fadeSlideUp 0.9s 0.15s ease both;
+    }
+
+    .hero-body {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #3a2e18;
+      max-width: 480px;
+      margin-bottom: 44px;
+      animation: fadeSlideUp 0.9s 0.3s ease both;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeSlideUp 0.9s 0.45s ease both;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--parchment);
+      padding: 14px 36px;
+      font-family: 'IM Fell English', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--red); transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      padding: 14px 36px;
+      font-family: 'IM Fell English', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: 2px solid var(--ink);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); transform: translateY(-2px); }
+
+    .hero-right {
+      background: var(--olive);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 28px,
+          rgba(0,0,0,0.04) 28px,
+          rgba(0,0,0,0.04) 29px
+        );
+    }
+
+    .poster-frame {
+      border: 4px solid var(--parchment-dark);
+      outline: 10px solid var(--olive);
+      outline-offset: -14px;
+      padding: 30px 24px 20px;
+      text-align: center;
+      position: relative;
+      background: var(--parchment);
+      box-shadow: 8px 8px 0 rgba(0,0,0,0.4);
+      animation: fadeSlideUp 1s 0.2s ease both;
+      max-width: 320px;
+    }
+
+    .poster-icon {
+      font-size: 5rem;
+      line-height: 1;
+      margin-bottom: 16px;
+      filter: sepia(0.4);
+    }
+
+    .poster-title {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 2.2rem;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .poster-motto {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--red);
+      letter-spacing: 0.05em;
+      border-top: 1px solid var(--parchment-dark);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .poster-stars {
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    .stats-strip {
+      background: var(--ink);
+      color: var(--parchment);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 3px solid var(--gold);
+    }
+
+    .stat-item {
+      padding: 30px 24px;
+      text-align: center;
+      border-right: 1px solid rgba(232,217,176,0.15);
+    }
+    .stat-item:last-child { border-right: none; }
+
+    .stat-number {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 2.8rem;
+      color: var(--gold);
+      display: block;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-top: 6px;
+    }
+
+    .services {
+      background: var(--parchment);
+      padding: 90px 60px;
+      position: relative;
+    }
+
+    .services::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--ink) 0px, var(--ink) 20px,
+        transparent 20px, transparent 26px
+      );
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .section-overline {
+      font-size: 0.68rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 12px;
+    }
+
+    h2.fraktur {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+      color: var(--ink);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      font-style: italic;
+      color: var(--faded);
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--ink);
+      border: 2px solid var(--ink);
+    }
+
+    .service-card {
+      background: var(--parchment);
+      padding: 44px 36px;
+      position: relative;
+      transition: background 0.25s;
+      overflow: hidden;
+    }
+
+    .service-card:hover { background: #f0e4c0; }
+
+    .service-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 36px; right: 36px;
+      height: 2px;
+      background: var(--red);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+      transform-origin: left;
+    }
+    .service-card:hover::after { transform: scaleX(1); }
+
+    .service-num {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 3.5rem;
+      color: rgba(26,18,8,0.08);
+      position: absolute;
+      top: 20px; right: 24px;
+      line-height: 1;
+    }
+
+    .service-icon {
+      font-size: 2rem;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .service-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .service-text {
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: #3a2e18;
+    }
+
+    .testimonials {
+      background: #1a1208;
+      padding: 80px 60px;
+      position: relative;
+    }
+
+    .testimonials .section-header { margin-bottom: 50px; }
+    .testimonials h2.fraktur { color: var(--parchment); }
+    .testimonials .section-overline { color: var(--gold); }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .testi-card {
+      border: 1px solid rgba(184,134,11,0.3);
+      padding: 36px 28px;
+      background: rgba(232,217,176,0.04);
+      position: relative;
+      transition: border-color 0.25s;
+    }
+    .testi-card:hover { border-color: var(--gold); }
+
+    .quote-mark {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 5rem;
+      color: var(--gold);
+      opacity: 0.3;
+      line-height: 0.6;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .testi-text {
+      font-style: italic;
+      color: rgba(232,217,176,0.85);
+      line-height: 1.8;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .testi-author {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .testi-location {
+      font-size: 0.68rem;
+      color: rgba(232,217,176,0.4);
+      margin-top: 3px;
+    }
+
+    .cta-band {
+      background: var(--red);
+      padding: 70px 60px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 40px;
+      border-top: 4px solid #6b0e0e;
+    }
+
+    .cta-band h2.fraktur { color: var(--parchment); font-size: 2.8rem; }
+    .cta-band p { color: rgba(232,217,176,0.8); margin-top: 10px; font-style: italic; }
+
+    .btn-light {
+      background: var(--parchment);
+      color: var(--red);
+      padding: 16px 44px;
+      font-family: 'IM Fell English', serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-light:hover { background: var(--ink); color: var(--parchment); transform: translateY(-2px); }
+
+    footer {
+      background: var(--ink);
+      color: var(--parchment);
+      padding: 50px 60px 28px;
+      border-top: 3px double var(--gold);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+
+    .footer-brand .fraktur-sm {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 2rem;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .footer-text {
+      font-size: 0.85rem;
+      line-height: 1.75;
+      color: rgba(232,217,176,0.6);
+      font-style: italic;
+    }
+
+    .footer-heading {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(184,134,11,0.3);
+    }
+
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 8px; }
+    .footer-links a {
+      color: rgba(232,217,176,0.6);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(232,217,176,0.12);
+      padding-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: rgba(232,217,176,0.35);
+      letter-spacing: 0.1em;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .ornament {
+      text-align: center;
+      font-size: 1.4rem;
+      color: var(--gold);
+      opacity: 0.6;
+      letter-spacing: 0.4em;
+      margin: 4px 0;
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .hero-content { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 50px 24px; border-right: 0; }
+      .services { padding: 60px 24px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .testimonials { padding: 60px 24px; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .cta-band { grid-template-columns: 1fr; padding: 50px 24px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      footer { padding: 40px 24px 24px; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-banner">
+    Established Anno Domini 1942 &middot; Serving the Finest Families of the Continent &middot; Tierliebe ist Menschenliebe
+  </div>
+
+  <nav>
+    <ul class="nav-links">
+      <li><a href="#services">Dienste</a></li>
+      <li><a href="services.html">Uber Uns</a></li>
+      <li><a href="#testimonials">Galerie</a></li>
+    </ul>
+    <div style="position:absolute;left:50%;transform:translateX(-50%);font-family:'UnifrakturMaguntia',cursive;font-size:1.7rem;color:var(--ink);">
+      Tierpflege &amp; Sohne
+    </div>
+    <ul class="nav-links">
+      <li><a href="#services">Preise</a></li>
+      <li><a href="contact.html">Kontakt</a></li>
+      <li><a href="registration.php" class="nav-cta">Buchen</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="overline">Kontinentale Haustierpflege</div>
+        <h1 class="fraktur">Fur Edle<br/>Tiere &amp;<br/>Ihre Herren</h1>
+        <p class="hero-subtitle">Premium Grooming &amp; Veterinary Care since 1942</p>
+        <p class="hero-body">
+          In times of great upheaval, the bond between man and beast remains unshaken.
+          We offer the finest continental care for your companions - with the precision,
+          discipline, and tenderness your beloved animals deserve.
+        </p>
+        <div class="btn-group">
+          <a href="registration.php" class="btn-primary">Book a Consultation</a>
+          <a href="#services" class="btn-secondary">View Our Services</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="poster-frame">
+          <div class="poster-icon">🐾</div>
+          <div class="poster-title">Dein Tier<br/>Verdient<br/>das Beste</div>
+          <div class="poster-motto">
+            "Your companion reflects your character."
+          </div>
+          <div class="poster-stars">✦ ✦ ✦</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-strip">
+    <div class="stat-item">
+      <span class="stat-number">1942</span>
+      <div class="stat-label">Year Founded</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">12.000</span>
+      <div class="stat-label">Animals Cared For</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">47</span>
+      <div class="stat-label">Master Groomers</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">9</span>
+      <div class="stat-label">Continental Branches</div>
+    </div>
+  </div>
+
+  <section id="services" class="services">
+    <div class="section-header">
+      <p class="section-overline">Was wir anbieten</p>
+      <div class="deco-rule">- ✦ -</div>
+      <h2 class="fraktur">Unsere Dienste</h2>
+      <p class="section-desc">Every service rendered with old-world craftsmanship and unwavering dedication to your animal's wellbeing.</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <span class="service-num">I</span>
+        <span class="service-icon">✂️</span>
+        <div class="service-title">Imperial Grooming</div>
+        <p class="service-text">Full-service grooming for dogs and cats. Bathing, drying, clipping, and finishing to the highest continental standards. Your pet will leave impeccably presented.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">II</span>
+        <span class="service-icon">🏥</span>
+        <div class="service-title">Veterinary Consultation</div>
+        <p class="service-text">Qualified veterinarians trained in modern European medicine. Vaccinations, health screenings, and dietary counsel. Appointments available six days per week.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">III</span>
+        <span class="service-icon">🏡</span>
+        <div class="service-title">Boarding &amp; Kennels</div>
+        <p class="service-text">Comfortable, clean, and heated accommodation for your companion. Staffed around the clock. Outdoor exercise runs. Daily reports sent to the owner by telegram.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">IV</span>
+        <span class="service-icon">🥩</span>
+        <div class="service-title">Artisan Nutrition</div>
+        <p class="service-text">Hand-prepared meals crafted from locally sourced meats and vegetables. Tailored dietary plans drawn up by our resident nutritionist for optimal vitality.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">V</span>
+        <span class="service-icon">🎓</span>
+        <div class="service-title">Obedience Training</div>
+        <p class="service-text">Structured programmes for dogs of all temperaments. Group courses and private instruction. Our methods are firm, patient, and rooted in mutual respect.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">VI</span>
+        <span class="service-icon">🚗</span>
+        <div class="service-title">Home Collection</div>
+        <p class="service-text">White-glove collection and return service across the city. Our drivers operate discreetly in purpose-fitted vehicles. Available for single visits or weekly arrangements.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="testimonials">
+    <div class="section-header">
+      <p class="section-overline">Was unsere Kunden sagen</p>
+      <div class="ornament">- ✦ -</div>
+      <h2 class="fraktur">Stimmen aus der<br/>Gemeinschaft</h2>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testi-card">
+        <span class="quote-mark">"</span>
+        <p class="testi-text">My shepherd, Bruno, has never looked so magnificent. The groomers understood precisely what was required - discipline and care in equal measure. I shall not go elsewhere.</p>
+        <div class="testi-author">Hauptmann F. Kreuzer</div>
+        <div class="testi-location">Vienna, Austria</div>
+      </div>
+      <div class="testi-card">
+        <span class="quote-mark">"</span>
+        <p class="testi-text">The boarding facilities are spotless. Our dachshund, Liesel, returned home calmer and healthier than when she left. The daily telegram updates gave us great peace of mind.</p>
+        <div class="testi-author">Frau M. Hoffmann</div>
+        <div class="testi-location">Berlin, Germany</div>
+      </div>
+      <div class="testi-card">
+        <span class="quote-mark">"</span>
+        <p class="testi-text">The veterinary team diagnosed a condition three other practitioners had missed. The artisan nutrition plan they prescribed has transformed my cat's health entirely. Extraordinary people.</p>
+        <div class="testi-author">Oberst R. van der Berg</div>
+        <div class="testi-location">Amsterdam, Netherlands</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div>
+      <h2 class="fraktur">Bereit, Ihrem Tier<br/>das Beste zu geben?</h2>
+      <p>Book your first consultation today - no obligation, complete discretion.</p>
+    </div>
+    <a href="registration.php" class="btn-light">Schedule Now</a>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="fraktur-sm">Tierpflege &amp; Sohne</span>
+        <p class="footer-text">Providing continental-standard pet care since 1942. Our mission is simple: every animal, regardless of breed or background, deserves to be cared for with dignity and expertise.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Services</div>
+        <ul class="footer-links">
+          <li><a href="#services">Imperial Grooming</a></li>
+          <li><a href="#services">Veterinary Care</a></li>
+          <li><a href="#services">Boarding &amp; Kennels</a></li>
+          <li><a href="#services">Artisan Nutrition</a></li>
+          <li><a href="#services">Obedience Training</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Company</div>
+        <ul class="footer-links">
+          <li><a href="services.html">Our Story</a></li>
+          <li><a href="services.html">Our Team</a></li>
+          <li><a href="#testimonials">Gallery</a></li>
+          <li><a href="#services">Pricing</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Contact</div>
+        <ul class="footer-links">
+          <li><a href="contact.html">Hauptstrasse 14, Berlin</a></li>
+          <li><a href="contact.html">+49 30 1942 0000</a></li>
+          <li><a href="contact.html">info@tierpflege.de</a></li>
+          <li><a href="contact.html">Mon-Sat, 8h-18h</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 1942-1945 Tierpflege &amp; Sohne. Alle Rechte vorbehalten.</span>
+      <span>Tierliebe ist Menschenliebe &middot; Crafted with old-world care</span>
+    </div>
+  </footer>
+
+</body>
+</html>
