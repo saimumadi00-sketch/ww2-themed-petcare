@@ -140,6 +140,7 @@ if (isset($_POST['docsub1'])) {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-display text-2xl font-semibold text-slate-900">Veterinarians</h2>
             <form action="doctorsearch.php" method="post" class="flex w-full gap-2 md:w-auto">
+              <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
               <input type="email" name="veterinarian_contact" placeholder="Search by email" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100 md:w-64">
               <button type="submit" name="veterinarian_search_submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Search</button>
             </form>

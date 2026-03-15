@@ -7,12 +7,35 @@ if (!isset($_POST['veterinarian_search_submit'])) {
   redirect('admin-panel1.php#list-doc');
 }
 
+require_csrf();
+
 $email = (string) post('veterinarian_contact', '');
+if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+  echo "<script>alert('Please enter a valid email address.');window.location.href='admin-panel1.php#list-doc';</script>";
+  exit;
+}
+
 $stmt = mysqli_prepare($con, "SELECT username, email, spec, vet_fees FROM doctb WHERE email = ? LIMIT 1");
+if (!$stmt) {
+  http_response_code(500);
+  exit('Something went wrong. Please try again.');
+}
+
 mysqli_stmt_bind_param($stmt, "s", $email);
-mysqli_stmt_execute($stmt);
+if (!mysqli_stmt_execute($stmt)) {
+  http_response_code(500);
+  exit('Something went wrong. Please try again.');
+}
+
 $result = mysqli_stmt_get_result($stmt);
+if (!$result) {
+  http_response_code(500);
+  exit('Something went wrong. Please try again.');
+}
+
 $row = mysqli_fetch_assoc($result);
+mysqli_free_result($result);
+mysqli_stmt_close($stmt);
 
 if (!$row) {
   echo "<script>alert('No entries found.');window.location.href='admin-panel1.php#list-doc';</script>";
@@ -63,4 +86,3 @@ if (!$row) {
   </main>
 </body>
 </html>
-
