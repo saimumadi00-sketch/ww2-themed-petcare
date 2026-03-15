@@ -2,7 +2,18 @@
 require_once __DIR__ . '/common.php';
 
 require_admin_login();
-$con = db();
+$hasMysqli = function_exists('mysqli_connect')
+  && function_exists('mysqli_prepare')
+  && function_exists('mysqli_query')
+  && function_exists('mysqli_stmt_get_result');
+
+$con = null;
+$dbWarning = '';
+if ($hasMysqli) {
+  $con = db();
+} else {
+  $dbWarning = 'Database backend is unavailable (MySQLi extension is not enabled).';
+}
 
 if (isset($_POST['docsub'])) {
   require_csrf();
@@ -13,7 +24,9 @@ if (isset($_POST['docsub'])) {
   $spec = (string) post('special', '');
   $vetFees = (int) post('vet_fees', '0');
 
-  if ($veterinarian === '' || $dpassword === '' || $demail === '' || $spec === '' || $vetFees <= 0) {
+  if (!$hasMysqli) {
+    echo "<script>alert('Database backend is unavailable. Unable to add veterinarian.');</script>";
+  } elseif ($veterinarian === '' || $dpassword === '' || $demail === '' || $spec === '' || $vetFees <= 0) {
     echo "<script>alert('Please fill all veterinarian fields correctly.');</script>";
   } elseif ($dpassword !== $cdpassword) {
     echo "<script>alert('Password confirmation does not match.');</script>";
@@ -41,7 +54,9 @@ if (isset($_POST['docsub'])) {
 if (isset($_POST['docsub1'])) {
   require_csrf();
   $demail = (string) post('demail', '');
-  if ($demail !== '') {
+  if (!$hasMysqli) {
+    echo "<script>alert('Database backend is unavailable. Unable to delete veterinarian.');</script>";
+  } elseif ($demail !== '') {
     $stmt = mysqli_prepare($con, "DELETE FROM doctb WHERE email = ?");
     mysqli_stmt_bind_param($stmt, "s", $demail);
     mysqli_stmt_execute($stmt);
@@ -65,16 +80,16 @@ if (isset($_POST['docsub1'])) {
         extend: {
           colors: {
             brand: {
-              500: '#0f766e',
-              600: '#0d5f59'
+              500: '#8b1a1a',
+              600: '#1a1208'
             },
             accent: {
-              500: '#ea580c'
+              500: '#4a4a1f'
             }
           },
           fontFamily: {
-            display: ['"Space Grotesk"', 'sans-serif'],
-            body: ['"Outfit"', 'sans-serif']
+            display: ['"Playfair Display"', 'sans-serif'],
+            body: ['"IM Fell English"', 'sans-serif']
           }
         }
       }
@@ -82,10 +97,11 @@ if (isset($_POST['docsub1'])) {
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/vintage-theme.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-cyan-100 via-white to-orange-100 font-body text-slate-800">
+<body class="vintage-body min-h-screen bg-gradient-to-br from-cyan-100 via-white to-orange-100 font-body text-slate-800">
   <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8">
       <a href="#" class="font-display text-lg font-semibold text-brand-600">
@@ -101,6 +117,11 @@ if (isset($_POST['docsub1'])) {
   </header>
 
   <main class="mx-auto max-w-7xl px-4 py-8 md:px-8">
+    <?php if ($dbWarning !== '') { ?>
+      <div class="mb-4 rounded-xl border border-red-300 bg-red-100 px-4 py-3 text-sm text-red-700">
+        <?php echo e($dbWarning); ?>
+      </div>
+    <?php } ?>
     <div class="grid gap-6 md:grid-cols-12">
       <aside class="md:col-span-3">
         <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg">
@@ -135,14 +156,21 @@ if (isset($_POST['docsub1'])) {
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <?php
-                $result = mysqli_query($con, "SELECT username, spec, email, vet_fees FROM doctb ORDER BY username");
-                while ($row = mysqli_fetch_assoc($result)) {
+                if ($hasMysqli) {
+                  $result = mysqli_query($con, "SELECT username, spec, email, vet_fees FROM doctb ORDER BY username");
+                  while ($row = mysqli_fetch_assoc($result)) {
+                    ?>
+                    <tr>
+                      <td class="px-3 py-2"><?php echo e($row['username']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['spec']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
+                      <td class="px-3 py-2"><?php echo e((string) $row['vet_fees']); ?></td>
+                    </tr>
+                  <?php }
+                } else { ?>
                   ?>
                   <tr>
-                    <td class="px-3 py-2"><?php echo e($row['username']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['spec']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
-                    <td class="px-3 py-2"><?php echo e((string) $row['vet_fees']); ?></td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="4">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -172,16 +200,23 @@ if (isset($_POST['docsub1'])) {
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <?php
-                $result = mysqli_query($con, "SELECT pet_id, pet_name, species, breed, owner_email, owner_contact FROM petreg ORDER BY pet_id DESC");
-                while ($row = mysqli_fetch_assoc($result)) {
+                if ($hasMysqli) {
+                  $result = mysqli_query($con, "SELECT pet_id, pet_name, species, breed, owner_email, owner_contact FROM petreg ORDER BY pet_id DESC");
+                  while ($row = mysqli_fetch_assoc($result)) {
+                    ?>
+                    <tr>
+                      <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['breed']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['owner_email']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['owner_contact']); ?></td>
+                    </tr>
+                  <?php }
+                } else { ?>
                   ?>
                   <tr>
-                    <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['breed']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['owner_email']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['owner_contact']); ?></td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="6">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -217,28 +252,35 @@ if (isset($_POST['docsub1'])) {
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <?php
-                $result = mysqli_query($con, "SELECT * FROM appointmenttb ORDER BY appointment_date DESC, appointment_time DESC");
-                while ($row = mysqli_fetch_assoc($result)) {
-                  $status = 'Active';
-                  if ((int) $row['owner_status'] === 0) {
-                    $status = 'Cancelled by Pet';
-                  } elseif ((int) $row['veterinarianStatus'] === 0) {
-                    $status = 'Cancelled by Veterinarian';
-                  }
+                if ($hasMysqli) {
+                  $result = mysqli_query($con, "SELECT * FROM appointmenttb ORDER BY appointment_date DESC, appointment_time DESC");
+                  while ($row = mysqli_fetch_assoc($result)) {
+                    $status = 'Active';
+                    if ((int) $row['owner_status'] === 0) {
+                      $status = 'Cancelled by Pet';
+                    } elseif ((int) $row['veterinarianStatus'] === 0) {
+                      $status = 'Cancelled by Veterinarian';
+                    }
+                    ?>
+                    <tr>
+                      <td class="px-3 py-2"><?php echo e((string) $row['appointment_id']); ?></td>
+                      <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['breed']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['owner_email']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['owner_contact']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['veterinarian']); ?></td>
+                      <td class="px-3 py-2"><?php echo e((string) $row['vet_fees']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['appointment_date']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['appointment_time']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($status); ?></td>
+                    </tr>
+                  <?php }
+                } else { ?>
                   ?>
                   <tr>
-                    <td class="px-3 py-2"><?php echo e((string) $row['appointment_id']); ?></td>
-                    <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['breed']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['owner_email']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['owner_contact']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['veterinarian']); ?></td>
-                    <td class="px-3 py-2"><?php echo e((string) $row['vet_fees']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['appointment_date']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['appointment_time']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($status); ?></td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="12">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -266,20 +308,27 @@ if (isset($_POST['docsub1'])) {
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <?php
-                $result = mysqli_query($con, "SELECT * FROM prescriptions ORDER BY appointment_date DESC, appointment_time DESC");
-                while ($row = mysqli_fetch_assoc($result)) {
+                if ($hasMysqli) {
+                  $result = mysqli_query($con, "SELECT * FROM prescriptions ORDER BY appointment_date DESC, appointment_time DESC");
+                  while ($row = mysqli_fetch_assoc($result)) {
+                    ?>
+                    <tr>
+                      <td class="px-3 py-2"><?php echo e($row['veterinarian']); ?></td>
+                      <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
+                      <td class="px-3 py-2"><?php echo e((string) $row['appointment_id']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['appointment_date']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['appointment_time']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['diagnosis']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['allergies']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['treatment_plan']); ?></td>
+                    </tr>
+                  <?php }
+                } else { ?>
                   ?>
                   <tr>
-                    <td class="px-3 py-2"><?php echo e($row['veterinarian']); ?></td>
-                    <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>
-                    <td class="px-3 py-2"><?php echo e((string) $row['appointment_id']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['appointment_date']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['appointment_time']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['diagnosis']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['allergies']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['treatment_plan']); ?></td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="10">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -307,14 +356,21 @@ if (isset($_POST['docsub1'])) {
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <?php
-                $result = mysqli_query($con, "SELECT name, email, contact, message FROM contact ORDER BY name");
-                while ($row = mysqli_fetch_assoc($result)) {
+                if ($hasMysqli) {
+                  $result = mysqli_query($con, "SELECT name, email, contact, message FROM contact ORDER BY name");
+                  while ($row = mysqli_fetch_assoc($result)) {
+                    ?>
+                    <tr>
+                      <td class="px-3 py-2"><?php echo e($row['name']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['contact']); ?></td>
+                      <td class="px-3 py-2"><?php echo e($row['message']); ?></td>
+                    </tr>
+                  <?php }
+                } else { ?>
                   ?>
                   <tr>
-                    <td class="px-3 py-2"><?php echo e($row['name']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['contact']); ?></td>
-                    <td class="px-3 py-2"><?php echo e($row['message']); ?></td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="4">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>

@@ -1,5 +1,6 @@
 <?php
-include("header.php");
+require_once __DIR__ . '/common.php';
+no_cache_headers();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -14,16 +15,16 @@ include("header.php");
         extend: {
           colors: {
             brand: {
-              500: '#0f766e',
-              600: '#0d5f59'
+              500: '#8b1a1a',
+              600: '#1a1208'
             },
             accent: {
-              500: '#ea580c'
+              500: '#4a4a1f'
             }
           },
           fontFamily: {
-            display: ['"Space Grotesk"', 'sans-serif'],
-            body: ['"Outfit"', 'sans-serif']
+            display: ['"Playfair Display"', 'sans-serif'],
+            body: ['"IM Fell English"', 'sans-serif']
           }
         }
       }
@@ -31,11 +32,12 @@ include("header.php");
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/vintage-theme.css">
   <link rel="shortcut icon" type="image/x-icon" href="images/favicon.jpg" />
   <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-teal-100 via-white to-orange-100 font-body">
+<body class="vintage-body min-h-screen bg-gradient-to-br from-teal-100 via-white to-orange-100 font-body">
   <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8">
       <a href="index.php" class="font-display text-lg font-semibold text-brand-600">
@@ -63,6 +65,7 @@ include("header.php");
     <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl md:p-8">
       <h2 class="font-display text-2xl font-semibold text-slate-900">Pet owner login</h2>
       <form class="mt-6 space-y-4" method="POST" action="func.php">
+        <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
         <div>
           <label class="mb-1 block text-sm font-medium text-slate-700">Email</label>
           <input type="email" name="owner_email" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="Enter your email" required>
@@ -72,7 +75,7 @@ include("header.php");
           <input type="password" name="password2" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="Enter your password" required>
         </div>
         <div class="flex items-center justify-between pt-2">
-          <a href="index.php" class="text-sm font-medium text-brand-600 hover:text-brand-500">Create new account</a>
+          <a href="registration.php" class="text-sm font-medium text-brand-600 hover:text-brand-500">Create new account</a>
           <button type="submit" id="inputbtn" name="patsub" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500">
             Login
           </button>
@@ -82,4 +85,3 @@ include("header.php");
   </main>
 </body>
 </html>
-

@@ -2,11 +2,16 @@
 declare(strict_types=1);
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     session_start([
         'cookie_httponly' => true,
         'cookie_samesite' => 'Lax',
+        'cookie_secure' => $isHttps,
+        'use_strict_mode' => true,
     ]);
 }
+
+send_security_headers();
 
 function db(): mysqli
 {
@@ -14,6 +19,11 @@ function db(): mysqli
 
     if ($conn instanceof mysqli) {
         return $conn;
+    }
+
+    if (!function_exists('mysqli_connect') || !function_exists('mysqli_set_charset')) {
+        http_response_code(500);
+        exit('MySQLi extension is not enabled. Please enable ext-mysqli in PHP.');
     }
 
     $host = getenv('DB_HOST') ?: 'localhost';
@@ -42,6 +52,29 @@ function redirect(string $path): void
     exit;
 }
 
+function send_security_headers(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+}
+
+function no_cache_headers(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+}
+
 function post(string $key, ?string $default = null): ?string
 {
     if (!isset($_POST[$key])) {
@@ -63,20 +96,23 @@ function require_pet_login(): void
     if (empty($_SESSION['pet_id'])) {
         redirect('index1.php');
     }
+    no_cache_headers();
 }
 
 function require_vet_login(): void
 {
     if (empty($_SESSION['dname'])) {
-        redirect('index.php');
+        redirect('registration.php');
     }
+    no_cache_headers();
 }
 
 function require_admin_login(): void
 {
     if (empty($_SESSION['admin_username'])) {
-        redirect('index.php');
+        redirect('registration.php');
     }
+    no_cache_headers();
 }
 
 function csrf_token(): string
@@ -111,3 +147,94 @@ function is_password_hashed(string $stored): bool
     return !empty($info['algo']);
 }
 
+function secure_login_session(): void
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return;
+    }
+
+    session_regenerate_id(true);
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+function pushback_key(string $action, string $identifier): string
+{
+    $normalizedIdentifier = strtolower(trim($identifier));
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    return hash('sha256', $action . '|' . $normalizedIdentifier . '|' . $ip);
+}
+
+function &pushback_store(): array
+{
+    if (!isset($_SESSION['pushback']) || !is_array($_SESSION['pushback'])) {
+        $_SESSION['pushback'] = [];
+    }
+
+    return $_SESSION['pushback'];
+}
+
+function pushback_status(string $action, string $identifier): array
+{
+    $store = &pushback_store();
+    $key = pushback_key($action, $identifier);
+    $entry = $store[$key] ?? [];
+
+    $blockedUntil = (int) ($entry['blocked_until'] ?? 0);
+    $now = time();
+    if ($blockedUntil > $now) {
+        return [
+            'blocked' => true,
+            'wait_seconds' => $blockedUntil - $now,
+        ];
+    }
+
+    if ($blockedUntil > 0 && $blockedUntil <= $now) {
+        unset($store[$key]['blocked_until'], $store[$key]['failures']);
+    }
+
+    return [
+        'blocked' => false,
+        'wait_seconds' => 0,
+    ];
+}
+
+function register_pushback_failure(
+    string $action,
+    string $identifier,
+    int $lockThreshold = 5,
+    int $lockSeconds = 300
+): int {
+    $store = &pushback_store();
+    $key = pushback_key($action, $identifier);
+    $entry = $store[$key] ?? [];
+    $failures = ((int) ($entry['failures'] ?? 0)) + 1;
+    $now = time();
+
+    $entry['failures'] = $failures;
+    $entry['last_failure'] = $now;
+
+    if ($failures >= $lockThreshold) {
+        $entry['blocked_until'] = $now + $lockSeconds;
+        $entry['failures'] = 0;
+    }
+
+    $store[$key] = $entry;
+    return $failures;
+}
+
+function clear_pushback(string $action, string $identifier): void
+{
+    $store = &pushback_store();
+    $key = pushback_key($action, $identifier);
+    unset($store[$key]);
+}
+
+function apply_pushback_delay(int $failures): void
+{
+    if ($failures <= 0) {
+        return;
+    }
+
+    $delayMicros = min(2000000, 250000 * $failures);
+    usleep($delayMicros);
+}

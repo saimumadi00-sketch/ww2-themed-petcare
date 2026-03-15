@@ -1,5 +1,22 @@
 <?php
-session_start();
+require_once __DIR__ . '/common.php';
+
+no_cache_headers();
+$_SESSION = [];
+
+if (ini_get('session.use_cookies')) {
+  $params = session_get_cookie_params();
+  setcookie(
+    session_name(),
+    '',
+    time() - 42000,
+    $params['path'],
+    $params['domain'],
+    $params['secure'],
+    $params['httponly']
+  );
+}
+
 session_destroy();
 ?>
 <!DOCTYPE html>
@@ -10,13 +27,14 @@ session_destroy();
   <title>Logged Out</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = { theme: { extend: { colors: { brand: { 500: '#0f766e', 600: '#0d5f59' } }, fontFamily: { display: ['"Space Grotesk"', 'sans-serif'], body: ['"Outfit"', 'sans-serif'] } } } };
+    tailwind.config = { theme: { extend: { colors: { brand: { 500: '#8b1a1a', 600: '#1a1208' } }, fontFamily: { display: ['"Playfair Display"', 'sans-serif'], body: ['"IM Fell English"', 'sans-serif'] } } } };
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/vintage-theme.css">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-cyan-100 via-white to-orange-100 font-body text-slate-800">
+<body class="vintage-body min-h-screen bg-gradient-to-br from-cyan-100 via-white to-orange-100 font-body text-slate-800">
   <main class="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-4">
     <div class="w-full rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xl">
       <h1 class="font-display text-3xl font-semibold text-slate-900">You have logged out</h1>
@@ -26,4 +44,3 @@ session_destroy();
   </main>
 </body>
 </html>
-

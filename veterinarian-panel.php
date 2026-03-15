@@ -1,22 +1,60 @@
 <?php
 require_once __DIR__ . '/common.php';
+require_once __DIR__ . '/mongo-common.php';
 
 require_vet_login();
-$con = db();
 $veterinarian = (string) $_SESSION['dname'];
+$useMongo = mongo_is_ready();
+
+$con = null;
+if (!$useMongo) {
+  $con = db();
+}
 
 if (isset($_POST['cancel_appointment'])) {
   require_csrf();
   $appointmentId = (int) post('appointment_id', '0');
   if ($appointmentId > 0) {
-    $stmt = mysqli_prepare($con, "UPDATE appointmenttb SET veterinarianStatus = 0 WHERE appointment_id = ? AND veterinarian = ?");
-    mysqli_stmt_bind_param($stmt, "is", $appointmentId, $veterinarian);
-    mysqli_stmt_execute($stmt);
-    if (mysqli_stmt_affected_rows($stmt) > 0) {
+    $cancelled = false;
+
+    if ($useMongo) {
+      $cancelled = mongo_cancel_vet_appointment($appointmentId, $veterinarian);
+    } else {
+      $stmt = mysqli_prepare($con, "UPDATE appointmenttb SET veterinarianStatus = 0 WHERE appointment_id = ? AND veterinarian = ?");
+      mysqli_stmt_bind_param($stmt, "is", $appointmentId, $veterinarian);
+      mysqli_stmt_execute($stmt);
+      $cancelled = mysqli_stmt_affected_rows($stmt) > 0;
+    }
+
+    if ($cancelled) {
       echo "<script>alert('Appointment cancelled successfully.');</script>";
     } else {
       echo "<script>alert('Unable to cancel this appointment.');</script>";
     }
+  }
+}
+
+$appointments = [];
+$prescriptions = [];
+
+if ($useMongo) {
+  $appointments = mongo_fetch_vet_appointments($veterinarian);
+  $prescriptions = mongo_fetch_vet_prescriptions($veterinarian);
+} else {
+  $stmt = mysqli_prepare($con, "SELECT pet_id, appointment_id, pet_name, species, breed, owner_email, owner_contact, appointment_date, appointment_time, owner_status, veterinarianStatus FROM appointmenttb WHERE veterinarian = ? ORDER BY appointment_date DESC, appointment_time DESC");
+  mysqli_stmt_bind_param($stmt, "s", $veterinarian);
+  mysqli_stmt_execute($stmt);
+  $result = mysqli_stmt_get_result($stmt);
+  while ($row = mysqli_fetch_assoc($result)) {
+    $appointments[] = $row;
+  }
+
+  $presStmt = mysqli_prepare($con, "SELECT pet_id, pet_name, species, appointment_id, appointment_date, appointment_time, diagnosis, allergies, treatment_plan FROM prescriptions WHERE veterinarian = ? ORDER BY appointment_date DESC, appointment_time DESC");
+  mysqli_stmt_bind_param($presStmt, "s", $veterinarian);
+  mysqli_stmt_execute($presStmt);
+  $presResult = mysqli_stmt_get_result($presStmt);
+  while ($row = mysqli_fetch_assoc($presResult)) {
+    $prescriptions[] = $row;
   }
 }
 ?>
@@ -32,13 +70,13 @@ if (isset($_POST['cancel_appointment'])) {
         extend: {
           colors: {
             brand: {
-              500: '#0f766e',
-              600: '#0d5f59'
+              500: '#8b1a1a',
+              600: '#1a1208'
             }
           },
           fontFamily: {
-            display: ['"Space Grotesk"', 'sans-serif'],
-            body: ['"Outfit"', 'sans-serif']
+            display: ['"Playfair Display"', 'sans-serif'],
+            body: ['"IM Fell English"', 'sans-serif']
           }
         }
       }
@@ -46,10 +84,11 @@ if (isset($_POST['cancel_appointment'])) {
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/vintage-theme.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-emerald-100 via-white to-sky-100 font-body text-slate-800">
+<body class="vintage-body min-h-screen bg-gradient-to-br from-emerald-100 via-white to-sky-100 font-body text-slate-800">
   <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
       <a href="#" class="font-display text-lg font-semibold text-brand-600">
@@ -101,11 +140,7 @@ if (isset($_POST['cancel_appointment'])) {
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <?php
-                $stmt = mysqli_prepare($con, "SELECT pet_id, appointment_id, pet_name, species, breed, owner_email, owner_contact, appointment_date, appointment_time, owner_status, veterinarianStatus FROM appointmenttb WHERE veterinarian = ? ORDER BY appointment_date DESC, appointment_time DESC");
-                mysqli_stmt_bind_param($stmt, "s", $veterinarian);
-                mysqli_stmt_execute($stmt);
-                $result = mysqli_stmt_get_result($stmt);
-                while ($row = mysqli_fetch_assoc($result)) {
+                foreach ($appointments as $row) {
                   $active = ((int) $row['owner_status'] === 1 && (int) $row['veterinarianStatus'] === 1);
                   $status = 'Active';
                   if ((int) $row['owner_status'] === 0) {
@@ -172,11 +207,7 @@ if (isset($_POST['cancel_appointment'])) {
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <?php
-                $presStmt = mysqli_prepare($con, "SELECT pet_id, pet_name, species, appointment_id, appointment_date, appointment_time, diagnosis, allergies, treatment_plan FROM prescriptions WHERE veterinarian = ? ORDER BY appointment_date DESC, appointment_time DESC");
-                mysqli_stmt_bind_param($presStmt, "s", $veterinarian);
-                mysqli_stmt_execute($presStmt);
-                $presResult = mysqli_stmt_get_result($presStmt);
-                while ($row = mysqli_fetch_assoc($presResult)) {
+                foreach ($prescriptions as $row) {
                   ?>
                   <tr>
                     <td class="px-3 py-2"><?php echo e((string) $row['pet_id']); ?></td>

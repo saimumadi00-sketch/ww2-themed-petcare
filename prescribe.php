@@ -1,9 +1,15 @@
 <?php
 require_once __DIR__ . '/common.php';
+require_once __DIR__ . '/mongo-common.php';
 
 require_vet_login();
-$con = db();
 $veterinarian = (string) $_SESSION['dname'];
+$useMongo = mongo_is_ready();
+
+$con = null;
+if (!$useMongo) {
+    $con = db();
+}
 
 $petId = (int) get('pet_id', '0');
 $appointmentId = (int) get('appointment_id', '0');
@@ -28,38 +34,61 @@ if (isset($_POST['prescribe'])) {
     if ($petId <= 0 || $appointmentId <= 0 || $petName === '' || $species === '' || $diagnosis === '' || $treatment === '') {
         echo "<script>alert('Missing required fields.');</script>";
     } else {
-        $checkStmt = mysqli_prepare($con, "SELECT appointment_id FROM appointmenttb WHERE appointment_id = ? AND pet_id = ? AND veterinarian = ? LIMIT 1");
-        mysqli_stmt_bind_param($checkStmt, "iis", $appointmentId, $petId, $veterinarian);
-        mysqli_stmt_execute($checkStmt);
-        $checkResult = mysqli_stmt_get_result($checkStmt);
+        $ok = false;
 
-        if (!mysqli_fetch_assoc($checkResult)) {
-            echo "<script>alert('Invalid appointment selected.');</script>";
-        } else {
-            $existsStmt = mysqli_prepare($con, "SELECT appointment_id FROM prescriptions WHERE appointment_id = ? AND pet_id = ? LIMIT 1");
-            mysqli_stmt_bind_param($existsStmt, "ii", $appointmentId, $petId);
-            mysqli_stmt_execute($existsStmt);
-            $existsResult = mysqli_stmt_get_result($existsStmt);
-
-            if (mysqli_fetch_assoc($existsResult)) {
-                $updateStmt = mysqli_prepare($con, "UPDATE prescriptions SET diagnosis = ?, allergies = ?, treatment_plan = ? WHERE appointment_id = ? AND pet_id = ? AND veterinarian = ?");
-                mysqli_stmt_bind_param($updateStmt, "sssiis", $diagnosis, $allergies, $treatment, $appointmentId, $petId, $veterinarian);
-                $ok = mysqli_stmt_execute($updateStmt);
+        if ($useMongo) {
+            $appointment = mongo_find_vet_appointment($appointmentId, $petId, $veterinarian);
+            if (!$appointment) {
+                echo "<script>alert('Invalid appointment selected.');</script>";
             } else {
-                $insertStmt = mysqli_prepare(
-                    $con,
-                    "INSERT INTO prescriptions (veterinarian, pet_id, appointment_id, pet_name, species, appointment_date, appointment_time, diagnosis, allergies, treatment_plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-                );
-                mysqli_stmt_bind_param($insertStmt, "siisssssss", $veterinarian, $petId, $appointmentId, $petName, $species, $appointmentDate, $appointmentTime, $diagnosis, $allergies, $treatment);
-                $ok = mysqli_stmt_execute($insertStmt);
+                $payload = [
+                    'veterinarian' => $veterinarian,
+                    'pet_id' => $appointment['pet_id'],
+                    'appointment_id' => $appointment['appointment_id'],
+                    'pet_name' => ($petName !== '') ? $petName : $appointment['pet_name'],
+                    'species' => ($species !== '') ? $species : $appointment['species'],
+                    'appointment_date' => ($appointmentDate !== '') ? $appointmentDate : $appointment['appointment_date'],
+                    'appointment_time' => ($appointmentTime !== '') ? $appointmentTime : $appointment['appointment_time'],
+                    'diagnosis' => $diagnosis,
+                    'allergies' => $allergies,
+                    'treatment_plan' => $treatment,
+                ];
+                $ok = mongo_upsert_prescription($payload);
             }
+        } else {
+            $checkStmt = mysqli_prepare($con, "SELECT appointment_id FROM appointmenttb WHERE appointment_id = ? AND pet_id = ? AND veterinarian = ? LIMIT 1");
+            mysqli_stmt_bind_param($checkStmt, "iis", $appointmentId, $petId, $veterinarian);
+            mysqli_stmt_execute($checkStmt);
+            $checkResult = mysqli_stmt_get_result($checkStmt);
 
-            if (!empty($ok)) {
-                echo "<script>alert('Prescription saved successfully.');window.location.href='veterinarian-panel.php';</script>";
-                exit;
+            if (!mysqli_fetch_assoc($checkResult)) {
+                echo "<script>alert('Invalid appointment selected.');</script>";
+            } else {
+                $existsStmt = mysqli_prepare($con, "SELECT appointment_id FROM prescriptions WHERE appointment_id = ? AND pet_id = ? LIMIT 1");
+                mysqli_stmt_bind_param($existsStmt, "ii", $appointmentId, $petId);
+                mysqli_stmt_execute($existsStmt);
+                $existsResult = mysqli_stmt_get_result($existsStmt);
+
+                if (mysqli_fetch_assoc($existsResult)) {
+                    $updateStmt = mysqli_prepare($con, "UPDATE prescriptions SET diagnosis = ?, allergies = ?, treatment_plan = ? WHERE appointment_id = ? AND pet_id = ? AND veterinarian = ?");
+                    mysqli_stmt_bind_param($updateStmt, "sssiis", $diagnosis, $allergies, $treatment, $appointmentId, $petId, $veterinarian);
+                    $ok = mysqli_stmt_execute($updateStmt);
+                } else {
+                    $insertStmt = mysqli_prepare(
+                        $con,
+                        "INSERT INTO prescriptions (veterinarian, pet_id, appointment_id, pet_name, species, appointment_date, appointment_time, diagnosis, allergies, treatment_plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                    );
+                    mysqli_stmt_bind_param($insertStmt, "siisssssss", $veterinarian, $petId, $appointmentId, $petName, $species, $appointmentDate, $appointmentTime, $diagnosis, $allergies, $treatment);
+                    $ok = mysqli_stmt_execute($insertStmt);
+                }
             }
-            echo "<script>alert('Unable to process your request. Try again.');</script>";
         }
+
+        if (!empty($ok)) {
+            echo "<script>alert('Prescription saved successfully.');window.location.href='veterinarian-panel.php';</script>";
+            exit;
+        }
+        echo "<script>alert('Unable to process your request. Try again.');</script>";
     }
 }
 ?>
@@ -75,13 +104,13 @@ if (isset($_POST['prescribe'])) {
                 extend: {
                     colors: {
                         brand: {
-                            500: '#0f766e',
-                            600: '#0d5f59'
+                            500: '#8b1a1a',
+                            600: '#1a1208'
                         }
                     },
                     fontFamily: {
-                        display: ['"Space Grotesk"', 'sans-serif'],
-                        body: ['"Outfit"', 'sans-serif']
+                        display: ['"Playfair Display"', 'sans-serif'],
+                        body: ['"IM Fell English"', 'sans-serif']
                     }
                 }
             }
@@ -89,10 +118,11 @@ if (isset($_POST['prescribe'])) {
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/vintage-theme.css">
     <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-emerald-100 via-white to-teal-100 font-body text-slate-800">
+<body class="vintage-body min-h-screen bg-gradient-to-br from-emerald-100 via-white to-teal-100 font-body text-slate-800">
     <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 md:px-8">
             <a href="#" class="font-display text-lg font-semibold text-brand-600">

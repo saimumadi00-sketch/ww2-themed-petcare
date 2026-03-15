@@ -4,11 +4,21 @@ require_once __DIR__ . '/common.php';
 $con = db();
 
 if (isset($_POST['patsub'])) {
+    require_csrf();
+
     $ownerEmail = post('owner_email') ?? post('email');
     $password = (string) post('password2', '');
+    $pushbackIdentity = (string) ($ownerEmail ?? '');
 
     if (!$ownerEmail || $password === '') {
         echo "<script>alert('Email and password are required.');window.location.href='index1.php';</script>";
+        exit;
+    }
+
+    $pushback = pushback_status('pet_login', $pushbackIdentity);
+    if (!empty($pushback['blocked'])) {
+        $waitSeconds = (int) ($pushback['wait_seconds'] ?? 0);
+        echo "<script>alert('Too many failed attempts. Try again in {$waitSeconds} seconds.');window.location.href='index1.php';</script>";
         exit;
     }
 
@@ -19,6 +29,9 @@ if (isset($_POST['patsub'])) {
     $row = mysqli_fetch_assoc($result);
 
     if ($row && verify_password_with_legacy_support($password, (string) $row['password'])) {
+        clear_pushback('pet_login', $pushbackIdentity);
+        secure_login_session();
+
         if (!is_password_hashed((string) $row['password'])) {
             $newHash = password_hash($password, PASSWORD_DEFAULT);
             $update = mysqli_prepare($con, "UPDATE petreg SET password = ?, confirm_password = ? WHERE pet_id = ?");
@@ -36,6 +49,8 @@ if (isset($_POST['patsub'])) {
         redirect('admin-panel.php');
     }
 
+    $failures = register_pushback_failure('pet_login', $pushbackIdentity);
+    apply_pushback_delay($failures);
     echo "<script>alert('Invalid email or password. Try again.');window.location.href='index1.php';</script>";
     exit;
 }
@@ -62,4 +77,3 @@ if (isset($_POST['doc_sub'])) {
 
     redirect('admin-panel1.php#list-settings');
 }
-

@@ -4,6 +4,8 @@ require_once __DIR__ . '/common.php';
 $con = db();
 
 if (isset($_POST['patsub1'])) {
+    require_csrf();
+
     $petName = (string) post('pet_name', '');
     $species = (string) post('species', '');
     $breed = (string) post('breed', '');
@@ -13,7 +15,7 @@ if (isset($_POST['patsub1'])) {
     $confirmPassword = (string) post('cpassword', '');
 
     if ($petName === '' || $species === '' || $ownerEmail === '' || $ownerContact === '' || $password === '') {
-        echo "<script>alert('All required fields must be filled.');window.location.href='index.php';</script>";
+        echo "<script>alert('All required fields must be filled.');window.location.href='registration.php';</script>";
         exit;
     }
 
@@ -35,11 +37,12 @@ if (isset($_POST['patsub1'])) {
     mysqli_stmt_bind_param($stmt, "sssssss", $petName, $species, $breed, $ownerEmail, $ownerContact, $hash, $hash);
     $ok = mysqli_stmt_execute($stmt);
     if (!$ok) {
-        echo "<script>alert('Registration failed. Please try again.');window.location.href='index.php';</script>";
+        echo "<script>alert('Registration failed. Please try again.');window.location.href='registration.php';</script>";
         exit;
     }
 
     $petId = mysqli_insert_id($con);
+    secure_login_session();
     $_SESSION['pet_id'] = $petId;
     $_SESSION['username'] = $petName . " " . $species;
     $_SESSION['pet_name'] = $petName;
@@ -50,4 +53,3 @@ if (isset($_POST['patsub1'])) {
 
     redirect('admin-panel.php');
 }
-

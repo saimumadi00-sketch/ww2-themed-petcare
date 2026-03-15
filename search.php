@@ -1,8 +1,13 @@
 <?php
 require_once __DIR__ . '/common.php';
+require_once __DIR__ . '/mongo-common.php';
 
 require_vet_login();
-$con = db();
+$useMongo = mongo_is_ready();
+$con = null;
+if (!$useMongo) {
+  $con = db();
+}
 
 if (!isset($_POST['search_submit'])) {
   redirect('veterinarian-panel.php');
@@ -10,11 +15,19 @@ if (!isset($_POST['search_submit'])) {
 
 $ownerContact = (string) post('owner_contact', '');
 $docname = (string) $_SESSION['dname'];
+$rows = [];
 
-$stmt = mysqli_prepare($con, "SELECT pet_name, species, owner_email, owner_contact, appointment_date, appointment_time FROM appointmenttb WHERE owner_contact = ? AND veterinarian = ? ORDER BY appointment_date DESC, appointment_time DESC");
-mysqli_stmt_bind_param($stmt, "ss", $ownerContact, $docname);
-mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
+if ($useMongo) {
+  $rows = mongo_search_vet_appointments($docname, $ownerContact);
+} else {
+  $stmt = mysqli_prepare($con, "SELECT pet_name, species, owner_email, owner_contact, appointment_date, appointment_time FROM appointmenttb WHERE owner_contact = ? AND veterinarian = ? ORDER BY appointment_date DESC, appointment_time DESC");
+  mysqli_stmt_bind_param($stmt, "ss", $ownerContact, $docname);
+  mysqli_stmt_execute($stmt);
+  $result = mysqli_stmt_get_result($stmt);
+  while ($row = mysqli_fetch_assoc($result)) {
+    $rows[] = $row;
+  }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -29,13 +42,13 @@ $result = mysqli_stmt_get_result($stmt);
         extend: {
           colors: {
             brand: {
-              500: '#0f766e',
-              600: '#0d5f59'
+              500: '#8b1a1a',
+              600: '#1a1208'
             }
           },
           fontFamily: {
-            display: ['"Space Grotesk"', 'sans-serif'],
-            body: ['"Outfit"', 'sans-serif']
+            display: ['"Playfair Display"', 'sans-serif'],
+            body: ['"IM Fell English"', 'sans-serif']
           }
         }
       }
@@ -43,9 +56,10 @@ $result = mysqli_stmt_get_result($stmt);
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/vintage-theme.css">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-teal-100 via-white to-emerald-100 font-body text-slate-800">
+<body class="vintage-body min-h-screen bg-gradient-to-br from-teal-100 via-white to-emerald-100 font-body text-slate-800">
   <main class="mx-auto max-w-6xl px-4 py-10 md:px-8">
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
       <h1 class="font-display text-2xl font-semibold text-slate-900">Search Results</h1>
@@ -63,7 +77,7 @@ $result = mysqli_stmt_get_result($stmt);
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+            <?php foreach ($rows as $row) { ?>
               <tr>
                 <td class="px-3 py-2"><?php echo e($row['pet_name']); ?></td>
                 <td class="px-3 py-2"><?php echo e($row['species']); ?></td>
@@ -83,4 +97,3 @@ $result = mysqli_stmt_get_result($stmt);
   </main>
 </body>
 </html>
-
