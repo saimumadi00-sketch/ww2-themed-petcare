@@ -59,8 +59,8 @@ if (!$row) {
 </head>
 <body class="vintage-body min-h-screen bg-gradient-to-br from-cyan-100 via-white to-emerald-100 font-body text-slate-800">
   <main class="mx-auto max-w-4xl px-4 py-10 md:px-8">
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-      <h1 class="font-display text-2xl font-semibold text-slate-900">Veterinarian details</h1>
+    <div class="vintage-card vintage-animate-in vintage-delay-1 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+      <h1 class="vintage-title font-display text-2xl font-semibold text-slate-900">Veterinarian details</h1>
       <div class="mt-5 overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
           <thead class="bg-slate-50">
@@ -72,7 +72,7 @@ if (!$row) {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            <tr>
+            <tr class="vintage-row">
               <td class="px-3 py-2"><?php echo e($row['username']); ?></td>
               <td class="px-3 py-2"><?php echo e($row['spec']); ?></td>
               <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
@@ -81,7 +81,7 @@ if (!$row) {
           </tbody>
         </table>
       </div>
-      <a href="admin-panel1.php#list-doc" class="mt-6 inline-flex rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Back to dashboard</a>
+      <a href="admin-panel1.php#list-doc" class="vintage-button vintage-animate-in vintage-delay-2 mt-6 inline-flex rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Back to dashboard</a>
     </div>
   </main>
 </body>

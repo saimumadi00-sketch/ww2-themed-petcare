@@ -30,6 +30,20 @@ body.vintage-body::before {
   pointer-events: none;
   z-index: 0;
   opacity: 0.28;
+  animation: vintage-noise-drift 18s linear infinite;
+}
+
+body.vintage-body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  background:
+    radial-gradient(520px 320px at 15% 20%, rgba(184, 134, 11, 0.22), transparent 65%),
+    radial-gradient(460px 260px at 85% 80%, rgba(139, 26, 26, 0.18), transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.7;
+  animation: vintage-ambient 20s ease-in-out infinite;
 }
 
 body.vintage-body > * {
@@ -88,4 +102,183 @@ body.vintage-body .shadow,
 body.vintage-body .shadow-lg,
 body.vintage-body .shadow-xl {
   box-shadow: 0 10px 24px rgba(26, 18, 8, 0.2) !important;
+}
+
+.vintage-animate-in {
+  animation: vintage-fade-up 700ms ease-out both;
+}
+
+.vintage-delay-1 {
+  animation-delay: 120ms;
+}
+
+.vintage-delay-2 {
+  animation-delay: 240ms;
+}
+
+.vintage-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.vintage-card::after {
+  content: "";
+  position: absolute;
+  inset: -35% -20% auto;
+  height: 60%;
+  background: radial-gradient(closest-side, rgba(184, 134, 11, 0.25), transparent 70%);
+  opacity: 0.6;
+  transform: translateY(-10px);
+  animation: vintage-glow 10s ease-in-out infinite;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.vintage-title {
+  display: inline-block;
+  position: relative;
+  animation: vintage-float 9s ease-in-out infinite;
+}
+
+.vintage-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(26, 18, 8, 0.6), transparent);
+  opacity: 0.6;
+  animation: vintage-underline 6s ease-in-out infinite;
+}
+
+.vintage-row {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.vintage-row td {
+  transition: background-color 200ms ease;
+}
+
+.vintage-row:hover {
+  transform: translateX(6px);
+  box-shadow: 0 8px 16px rgba(26, 18, 8, 0.18);
+}
+
+.vintage-row:hover td {
+  background-color: rgba(232, 217, 176, 0.75);
+}
+
+.vintage-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.vintage-button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(232, 217, 176, 0.7), transparent);
+  opacity: 0.7;
+  animation: vintage-sheen 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes vintage-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vintage-noise-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-1%, 1%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vintage-ambient {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(1.5%, -1.5%, 0);
+  }
+}
+
+@keyframes vintage-glow {
+  0%,
+  100% {
+    transform: translateY(-12px) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(8px) scale(1.05);
+    opacity: 0.75;
+  }
+}
+
+@keyframes vintage-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vintage-underline {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scaleX(0.8);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes vintage-sheen {
+  0% {
+    transform: translateX(0);
+  }
+  40% {
+    transform: translateX(220%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.vintage-body::before,
+  body.vintage-body::after,
+  .vintage-animate-in,
+  .vintage-card::after,
+  .vintage-title,
+  .vintage-title::after,
+  .vintage-button::after {
+    animation: none !important;
+  }
+
+  .vintage-row,
+  .vintage-row td {
+    transition: none !important;
+  }
 }
