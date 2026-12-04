@@ -9,7 +9,7 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `admintb` (
   `username` varchar(50) NOT NULL,
-  `password` varchar(30) NOT NULL
+  `password` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 INSERT INTO `admintb` (`username`, `password`) VALUES
@@ -44,6 +44,7 @@ INSERT INTO `appointmenttb` (`pet_id`, `appointment_id`, `pet_name`, `species`, 
 -- --------------------------------------------------------
 
 CREATE TABLE `contact` (
+  `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(30) NOT NULL,
   `email` text NOT NULL,
   `contact` varchar(10) NOT NULL,
@@ -59,7 +60,7 @@ INSERT INTO `contact` (`name`, `email`, `contact`, `message`) VALUES
 
 CREATE TABLE `doctb` (
   `username` varchar(50) NOT NULL,
-  `password` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `email` varchar(50) NOT NULL,
   `spec` varchar(50) NOT NULL,
   `vet_fees` int(10) NOT NULL
@@ -80,8 +81,8 @@ CREATE TABLE `petreg` (
   `breed` varchar(20) DEFAULT NULL,
   `owner_email` varchar(30) NOT NULL,
   `owner_contact` varchar(10) NOT NULL,
-  `password` varchar(30) NOT NULL,
-  `confirm_password` varchar(30) NOT NULL
+  `password` varchar(255) NOT NULL,
+  `confirm_password` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 INSERT INTO `petreg` (`pet_id`, `pet_name`, `species`, `breed`, `owner_email`, `owner_contact`, `password`, `confirm_password`) VALUES
@@ -116,6 +117,16 @@ ALTER TABLE `appointmenttb`
 
 ALTER TABLE `petreg`
   ADD PRIMARY KEY (`pet_id`);
+
+ALTER TABLE `admintb`
+  ADD PRIMARY KEY (`username`);
+
+ALTER TABLE `doctb`
+  ADD PRIMARY KEY (`email`),
+  ADD UNIQUE KEY `username` (`username`);
+
+ALTER TABLE `prescriptions`
+  ADD PRIMARY KEY (`appointment_id`);
 
 ALTER TABLE `appointmenttb`
   MODIFY `appointment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;

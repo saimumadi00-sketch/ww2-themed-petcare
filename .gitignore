@@ -1,0 +1,28 @@
+# Composer packages (run `composer install`); keep the bundled Font Awesome
+/vendor/*
+!/vendor/fontawesome/
+composer.lock
+
+# Raw MySQL data files: share the database as .sql dumps instead
+*.frm
+*.ibd
+*.ibdata
+db.opt
+
+# Secrets and local config
+.env
+.env.*
+
+# Logs and temp files
+*.log
+*.tmp
+
+# Node (for VeterinarianDashboard.jsx)
+node_modules/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

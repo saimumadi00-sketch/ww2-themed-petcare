@@ -51,21 +51,26 @@ if (isset($_POST['docsub'])) {
   }
 }
 
-if (isset($_POST['docsub1'])) {
-  require_csrf();
-  $demail = (string) post('demail', '');
-  if (!$hasMysqli) {
-    echo "<script>alert('Database backend is unavailable. Unable to delete veterinarian.');</script>";
-  } elseif ($demail !== '') {
-    $stmt = mysqli_prepare($con, "DELETE FROM doctb WHERE email = ?");
-    mysqli_stmt_bind_param($stmt, "s", $demail);
-    mysqli_stmt_execute($stmt);
-    if (mysqli_stmt_affected_rows($stmt) > 0) {
-      echo "<script>alert('Veterinarian removed successfully.');</script>";
-    } else {
-      echo "<script>alert('No veterinarian found with that email.');</script>";
-    }
-  }
+$flash = (string) ($_SESSION['flash'] ?? '');
+unset($_SESSION['flash']);
+
+// Edit link + delete button for one table row; both handled by admin-edit.php.
+function crud_actions(string $type, string $id): string
+{
+  $q = http_build_query(['type' => $type, 'id' => $id]);
+  return '<td class="whitespace-nowrap px-3 py-2">'
+    . '<a href="admin-edit.php?' . e($q) . '" class="mr-2 font-semibold text-brand-600 hover:underline"><i class="fa fa-pencil"></i> Edit</a>'
+    . '<form method="post" action="admin-edit.php" class="inline" onsubmit="return confirm(\'Delete this record?\');">'
+    . '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">'
+    . '<input type="hidden" name="type" value="' . e($type) . '">'
+    . '<input type="hidden" name="id" value="' . e($id) . '">'
+    . '<button type="submit" name="action" value="delete" class="font-semibold text-red-600 hover:underline"><i class="fa fa-trash"></i> Delete</button>'
+    . '</form></td>';
+}
+
+function add_link(string $type, string $label): string
+{
+  return '<a href="admin-edit.php?type=' . e($type) . '" class="rounded-xl border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-600 hover:bg-slate-100"><i class="fa fa-plus mr-1"></i>' . e($label) . '</a>';
 }
 ?>
 <html lang="en">
@@ -122,6 +127,11 @@ if (isset($_POST['docsub1'])) {
         <?php echo e($dbWarning); ?>
       </div>
     <?php } ?>
+    <?php if ($flash !== '') { ?>
+      <div class="mb-4 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800" role="status">
+        <?php echo e($flash); ?>
+      </div>
+    <?php } ?>
     <div class="grid gap-6 md:grid-cols-12">
       <aside class="md:col-span-3">
         <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg">
@@ -130,8 +140,8 @@ if (isset($_POST['docsub1'])) {
           <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-apps">Appointments</button>
           <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-prescriptions">Prescriptions</button>
           <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-queries">Queries</button>
+          <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-admins">Admins</button>
           <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-add-vet">Add Veterinarian</button>
-          <button class="tab-btn mt-2 w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-600 hover:bg-slate-100" data-tab="tab-delete-vet">Delete Veterinarian</button>
         </div>
       </aside>
 
@@ -153,6 +163,7 @@ if (isset($_POST['docsub1'])) {
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Specialization</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Email</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Fees</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
@@ -166,12 +177,12 @@ if (isset($_POST['docsub1'])) {
                       <td class="px-3 py-2"><?php echo e($row['spec']); ?></td>
                       <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
                       <td class="px-3 py-2"><?php echo e((string) $row['vet_fees']); ?></td>
+                      <?php echo crud_actions('vet', (string) $row['email']); ?>
                     </tr>
                   <?php }
                 } else { ?>
-                  ?>
                   <tr>
-                    <td class="px-3 py-2 text-center text-slate-500" colspan="4">Database unavailable.</td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="5">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -182,6 +193,7 @@ if (isset($_POST['docsub1'])) {
         <div id="tab-pets" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-display text-2xl font-semibold text-slate-900">Pets</h2>
+            <?php echo add_link('pet', 'Add pet'); ?>
             <form action="petsearch.php" method="post" class="flex w-full gap-2 md:w-auto">
               <input type="text" name="pet_contact" placeholder="Search by owner contact" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100 md:w-64">
               <button type="submit" name="pet_search_submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Search</button>
@@ -197,6 +209,7 @@ if (isset($_POST['docsub1'])) {
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Breed</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Owner Email</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Owner Contact</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
@@ -212,12 +225,12 @@ if (isset($_POST['docsub1'])) {
                       <td class="px-3 py-2"><?php echo e($row['breed']); ?></td>
                       <td class="px-3 py-2"><?php echo e($row['owner_email']); ?></td>
                       <td class="px-3 py-2"><?php echo e($row['owner_contact']); ?></td>
+                      <?php echo crud_actions('pet', (string) $row['pet_id']); ?>
                     </tr>
                   <?php }
                 } else { ?>
-                  ?>
                   <tr>
-                    <td class="px-3 py-2 text-center text-slate-500" colspan="6">Database unavailable.</td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="7">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -228,6 +241,7 @@ if (isset($_POST['docsub1'])) {
         <div id="tab-apps" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-display text-2xl font-semibold text-slate-900">Appointments</h2>
+            <?php echo add_link('app', 'Add appointment'); ?>
             <form action="appsearch.php" method="post" class="flex w-full gap-2 md:w-auto">
               <input type="text" name="app_contact" placeholder="Search by owner contact" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100 md:w-64">
               <button type="submit" name="app_search_submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Search</button>
@@ -249,6 +263,7 @@ if (isset($_POST['docsub1'])) {
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Date</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Time</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Status</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
@@ -276,12 +291,12 @@ if (isset($_POST['docsub1'])) {
                       <td class="px-3 py-2"><?php echo e($row['appointment_date']); ?></td>
                       <td class="px-3 py-2"><?php echo e($row['appointment_time']); ?></td>
                       <td class="px-3 py-2"><?php echo e($status); ?></td>
+                      <?php echo crud_actions('app', (string) $row['appointment_id']); ?>
                     </tr>
                   <?php }
                 } else { ?>
-                  ?>
                   <tr>
-                    <td class="px-3 py-2 text-center text-slate-500" colspan="12">Database unavailable.</td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="13">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -290,7 +305,10 @@ if (isset($_POST['docsub1'])) {
         </div>
 
         <div id="tab-prescriptions" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
-          <h2 class="font-display text-2xl font-semibold text-slate-900">Prescriptions</h2>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display text-2xl font-semibold text-slate-900">Prescriptions</h2>
+            <?php echo add_link('rx', 'Add prescription'); ?>
+          </div>
           <div class="mt-5 overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
               <thead class="bg-slate-50">
@@ -305,6 +323,7 @@ if (isset($_POST['docsub1'])) {
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Diagnosis</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Allergies</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Treatment</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
@@ -324,12 +343,12 @@ if (isset($_POST['docsub1'])) {
                       <td class="px-3 py-2"><?php echo e($row['diagnosis']); ?></td>
                       <td class="px-3 py-2"><?php echo e($row['allergies']); ?></td>
                       <td class="px-3 py-2"><?php echo e($row['treatment_plan']); ?></td>
+                      <?php echo crud_actions('rx', (string) $row['appointment_id']); ?>
                     </tr>
                   <?php }
                 } else { ?>
-                  ?>
                   <tr>
-                    <td class="px-3 py-2 text-center text-slate-500" colspan="10">Database unavailable.</td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="11">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -340,6 +359,7 @@ if (isset($_POST['docsub1'])) {
         <div id="tab-queries" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-display text-2xl font-semibold text-slate-900">User queries</h2>
+            <?php echo add_link('msg', 'Add message'); ?>
             <form action="messearch.php" method="post" class="flex w-full gap-2 md:w-auto">
               <input type="text" name="mes_contact" placeholder="Search by contact" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100 md:w-64">
               <button type="submit" name="mes_search_submit" class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Search</button>
@@ -353,12 +373,13 @@ if (isset($_POST['docsub1'])) {
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Email</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Contact</th>
                   <th class="px-3 py-2 text-left font-semibold text-slate-700">Message</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <?php
                 if ($hasMysqli) {
-                  $result = mysqli_query($con, "SELECT name, email, contact, message FROM contact ORDER BY name");
+                  $result = mysqli_query($con, "SELECT id, name, email, contact, message FROM contact ORDER BY name");
                   while ($row = mysqli_fetch_assoc($result)) {
                     ?>
                     <tr>
@@ -366,12 +387,46 @@ if (isset($_POST['docsub1'])) {
                       <td class="px-3 py-2"><?php echo e($row['email']); ?></td>
                       <td class="px-3 py-2"><?php echo e($row['contact']); ?></td>
                       <td class="px-3 py-2"><?php echo e($row['message']); ?></td>
+                      <?php echo crud_actions('msg', (string) $row['id']); ?>
                     </tr>
                   <?php }
                 } else { ?>
-                  ?>
                   <tr>
-                    <td class="px-3 py-2 text-center text-slate-500" colspan="4">Database unavailable.</td>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="5">Database unavailable.</td>
+                  </tr>
+                <?php } ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-admins" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display text-2xl font-semibold text-slate-900">Admins</h2>
+            <?php echo add_link('admin', 'Add admin'); ?>
+          </div>
+          <div class="mt-5 overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Username</th>
+                  <th class="px-3 py-2 text-left font-semibold text-slate-700">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <?php
+                if ($hasMysqli) {
+                  $result = mysqli_query($con, "SELECT username FROM admintb ORDER BY username");
+                  while ($row = mysqli_fetch_assoc($result)) {
+                    ?>
+                    <tr>
+                      <td class="px-3 py-2"><?php echo e($row['username']); ?></td>
+                      <?php echo crud_actions('admin', (string) $row['username']); ?>
+                    </tr>
+                  <?php }
+                } else { ?>
+                  <tr>
+                    <td class="px-3 py-2 text-center text-slate-500" colspan="2">Database unavailable.</td>
                   </tr>
                 <?php } ?>
               </tbody>
@@ -419,17 +474,6 @@ if (isset($_POST['docsub1'])) {
           </form>
         </div>
 
-        <div id="tab-delete-vet" class="tab-panel hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-lg md:p-6">
-          <h2 class="font-display text-2xl font-semibold text-slate-900">Delete veterinarian</h2>
-          <form class="mt-5 max-w-md space-y-4" method="post" action="admin-panel1.php" onsubmit="return confirm('Do you really want to delete this veterinarian?');">
-            <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
-            <div>
-              <label class="mb-1 block text-sm font-medium text-slate-700">Veterinarian email</label>
-              <input type="email" class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-cyan-100" name="demail" required>
-            </div>
-            <button type="submit" name="docsub1" class="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500">Delete Veterinarian</button>
-          </form>
-        </div>
       </section>
     </div>
   </main>
@@ -453,6 +497,10 @@ if (isset($_POST['docsub1'])) {
         });
       });
     });
+
+    // Reopen the tab named in the URL (admin-edit.php redirects back to admin-panel1.php#tab-...).
+    const hashButton = document.querySelector(`.tab-btn[data-tab="${location.hash.slice(1)}"]`);
+    if (hashButton) hashButton.click();
   </script>
 </body>
 </html>
